@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('../firebase', () => ({ db: {} }))
 
-import { CONQUISTAS, DIAS_PARA_AVISAR, conquistasNovas } from './conquistas'
+import { CONQUISTAS, DIAS_PARA_AVISAR, conquistasNovas, formatarRaridade } from './conquistas'
 import type { ConquistaResgatada } from '../types'
 
 const agora = Date.UTC(2026, 11, 14)
@@ -17,6 +17,21 @@ describe('aviso de conquista nova', () => {
   })
   it('não despeja conquistas antigas num aparelho novo', () => {
     expect(conquistasNovas([ganha('velha', DIAS_PARA_AVISAR + 1)], new Set(), agora)).toEqual([])
+  })
+})
+
+describe('raridade', () => {
+  it('mostra a parte dos associados com uma casa decimal', () => {
+    expect(formatarRaridade(1, 8)).toBe('12,5%')
+    expect(formatarRaridade(3, 3)).toBe('100%')
+    expect(formatarRaridade(0, 50)).toBe('0%')
+  })
+  it('alguém tem, mas é menos de 0,1%', () => {
+    expect(formatarRaridade(1, 5000)).toBe('<0,1%')
+  })
+  it('nunca passa de 100% e aguenta base vazia', () => {
+    expect(formatarRaridade(12, 10)).toBe('100%')
+    expect(formatarRaridade(0, 0)).toBe('—')
   })
 })
 

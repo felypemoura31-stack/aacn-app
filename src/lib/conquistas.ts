@@ -101,6 +101,14 @@ export const CONQUISTAS: DefConquista[] = [
   { id: 'cascavel11', titulo: 'Mercenários Cascavel 11', desc: 'Concedida pela diretoria', bonus: 0, grupo: 'associacao', icone: '★', exclusiva: true, ok: () => false },
 ]
 
+/** "12,5%": parte dos associados que tem a conquista. Menos de 0,1% (mas alguém tem) aparece como "<0,1%". */
+export function formatarRaridade(donos: number, total: number) {
+  if (total <= 0) return '—'
+  const pct = Math.min(100, (donos / total) * 100)
+  if (pct > 0 && pct < 0.1) return '<0,1%'
+  return `${pct.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`
+}
+
 /**
  * Conquistas a avisar na tela: as que o jogador tem, ainda não viu neste aparelho e ganhou há pouco (sem o limite de dias,
  * um aparelho novo mostraria todas as antigas de uma vez).

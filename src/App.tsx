@@ -45,6 +45,7 @@ const AdminCaixa = lazy(() => import('./pages/admin/AdminCaixa').then((m) => ({ 
 const AdminAuditoria = lazy(() => import('./pages/admin/AdminAuditoria').then((m) => ({ default: m.AdminAuditoria })))
 const AdminSorteio = lazy(() => import('./pages/admin/AdminSorteio').then((m) => ({ default: m.AdminSorteio })))
 const AdminPesos = lazy(() => import('./pages/admin/AdminPesos').then((m) => ({ default: m.AdminPesos })))
+const AdminConquistas = lazy(() => import('./pages/admin/AdminConquistas').then((m) => ({ default: m.AdminConquistas })))
 
 /** Páginas que continuam abertas mesmo quando o cadastro de quem está logado foi excluído. */
 const PUBLICAS = ['/validar', '/verificar/', '/termos']
@@ -267,6 +268,14 @@ function App() {
             <JogosRoute>
               <AdminSorteio />
             </JogosRoute>
+          }
+        />
+        <Route
+          path="/admin/conquistas"
+          element={
+            <AdminRoute>
+              <AdminConquistas />
+            </AdminRoute>
           }
         />
         <Route

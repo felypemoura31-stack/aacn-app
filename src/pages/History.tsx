@@ -4,10 +4,11 @@ import { db } from '../firebase'
 import { useAuth } from '../contexts/AuthContext'
 import { formatarCreditos, reais } from '../lib/credits'
 import { formatarData, paraMillis } from '../lib/status'
-import { GRUPOS } from '../lib/conquistas'
+import { GRUPOS, formatarRaridade } from '../lib/conquistas'
 import { IconeConquista } from '../components/IconeConquista'
 import { PrestacaoDeContas } from '../components/PrestacaoDeContas'
 import { useConquistas } from '../contexts/ConquistasContext'
+import { useRaridade } from '../lib/useRaridade'
 import type { Game, LedgerEntry, Participation, Payment } from '../types'
 
 function Kpi({ titulo, valor, detalhe }: { titulo: string; valor: string | number; detalhe?: string }) {
@@ -27,6 +28,7 @@ export function History() {
   const [payments, setPayments] = useState<Payment[]>([])
   const [ledger, setLedger] = useState<LedgerEntry[]>([])
   const { conquistas, contexto, bonusRecebido } = useConquistas()
+  const raridade = useRaridade()
 
   useEffect(() => {
     if (!player) return
@@ -106,6 +108,9 @@ export function History() {
                             {c.desc}
                             {!c.atingida && !c.resgatada && c.meta != null && atual != null ? ` · ${Math.min(atual, c.meta)}/${c.meta}` : ''}
                           </p>
+                          {raridade && (
+                            <p className="text-[11px] text-mute">{formatarRaridade(raridade.donos[c.id] ?? 0, raridade.total)} dos associados têm</p>
+                          )}
                         </div>
                         <p className={`shrink-0 text-xs font-semibold ${c.resgatada ? 'text-ok' : c.atingida ? 'text-gold' : 'text-mute'}`}>
                           {c.resgatada

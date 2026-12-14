@@ -433,6 +433,14 @@ Quem instalou o app pelo endereço antigo (`aacn-app.web.app`) ficava preso na �
 - **Mão amiga** (ícone "Lar de pé", **30 créditos**) e **Mercenários Cascavel 11** (**sem créditos**) não têm meta que o app confira: só o **admin** concede, na ficha do jogador. Elas aparecem apenas para quem as tem. Na concessão da Mão amiga dá para desmarcar o pagamento dos 30 créditos.
 - **Aviso na tela:** sempre que o jogador ganha uma conquista (automática ou concedida pela diretoria), aparece a janela "Conquista desbloqueada" com o ícone e os créditos, até ele tocar em **Ok**. O "já vi" fica guardado **no aparelho**: em outro celular o aviso das conquistas dos últimos 30 dias aparece de novo, e quem passa mais de 30 dias sem abrir o app não vê o aviso das antigas.
 
+### Conquistas em lote e raridade (Gestão → Conquistas, só admin)
+
+- A tela lista as conquistas com a **raridade**: a porcentagem (e a contagem, "3 de 40") dos associados que têm cada uma. Cada associado vê a mesma porcentagem nas próprias conquistas, em **Histórico**.
+- Tocar numa conquista mostra os associados, com o filtro **Todos / Têm / Não têm** e a busca por nome ou time. Quem já tem aparece marcado e travado.
+- **Conceder em lote:** marcar as pessoas (ou **Marcar todos da lista**, que respeita o filtro e a busca), decidir se paga o bônus e confirmar. A confirmação diz quantas pessoas e quantos créditos. Cada concessão é gravada no seu próprio lote (conquista, carteira, extrato e histórico); se alguma falhar, o nome aparece no resultado e é só marcar de novo. Cada pessoa recebe o aviso na tela quando abrir o app.
+- **Remover** continua só na ficha do jogador.
+- **Custo e precisão:** a raridade usa contagens no servidor (não baixa os documentos). O total são os cartões de associados cadastrados (inclusive inativos). Contas que o próprio dono excluiu mantêm os selos no banco, então a porcentagem pode ficar um pouco acima da real (nunca passa de 100%).
+
 ## Meu histórico e conquistas
 
 **Histórico** (todos): jogos jogados, frequência (presenças ÷ presenças + faltas em jogos já passados),

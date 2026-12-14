@@ -37,6 +37,7 @@ const GRUPOS: Grupo[] = [
       { to: '/admin', rotulo: 'Jogadores', end: true },
       { to: '/admin/times', rotulo: 'Times' },
       { to: '/admin/cargos', rotulo: 'Cargos' },
+      { to: '/admin/conquistas', rotulo: 'Conquistas' },
       { to: '/admin/parceiros', rotulo: 'Parceiros' },
       { to: '/admin/pesos', rotulo: 'Pesos do sorteio' },
       { to: '/admin/auditoria', rotulo: 'Histórico de ações' },
