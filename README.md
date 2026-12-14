@@ -284,6 +284,8 @@ celular (abra a carteirinha, ative o modo avião e abra de novo).
 
 ## Jogos completos: local, horário, vagas e lista de espera
 
+- **Próximos jogos na tela inicial:** logo acima da carteirinha aparecem os **3 próximos jogos** (abertos, cancelados e os em que a pessoa está inscrita), com a etiqueta **Novo** nos criados há menos de 7 dias e a situação (Inscrito, Lista de espera, Inscrever-se ou Cancelado). Tocar no jogo abre a tela **Jogos** nele. Um jogo novo aparece sozinho, sem precisar atualizar.
+
 - Ao criar/editar um jogo (**Gestão → Gerenciar jogos**) dá para informar horário, local, link do mapa
   (só http/https), descrição e **vagas** (vazio = sem limite). O jogador vê tudo em **Jogos**, com
   "Ver no mapa" e "12/20 vagas preenchidas".
@@ -414,7 +416,7 @@ inscrições; quem já jogou e pagou com créditos recebe o **estorno** no extra
 
 ## Conceder e remover conquistas (admin)
 
-Na **ficha do jogador** (Admin → Jogadores → o jogador), o painel **Conquistas** (recolhido, mostra "n/12"; são 12 conquistas, a de lojista é exclusiva) traz duas linhas de etiquetas: **Conquistadas** e **Ainda pode conquistar** (cada uma com o bônus em créditos). Clicar numa etiqueta abre a ação logo abaixo: **Conceder conquista** (com a opção de pagar o bônus, que entra no extrato) ou **Remover conquista** (com a opção de retirar do saldo os créditos que ela pagou). **Remover** apaga a conquista de vez: ela volta a ficar igual às outras, "a conquistar", sem nenhuma marca de removida. Se o jogador ainda cumpre a meta, o app dele a concede de novo sozinho na próxima vez que abrir. Em **Admin → Jogadores**, o link **Conferir conquistas pendentes** procura quem já atingiu uma conquista e não recebeu e concede todas de uma vez (o **Assíduo** fica de fora, pois depende de faltas). Só o admin concede/remove, e o bônus é sempre o da conquista (ou zero).
+Na **ficha do jogador** (Admin → Jogadores → o jogador), o painel **Conquistas** (recolhido, mostra "n/12"; são 14 conquistas; a de lojista, a Mão amiga e a Mercenários Cascavel 11 são exclusivas) traz duas linhas de etiquetas: **Conquistadas** e **Ainda pode conquistar** (cada uma com o bônus em créditos). Clicar numa etiqueta abre a ação logo abaixo: **Conceder conquista** (com a opção de pagar o bônus, que entra no extrato) ou **Remover conquista** (com a opção de retirar do saldo os créditos que ela pagou). **Remover** apaga a conquista de vez: ela volta a ficar igual às outras, "a conquistar", sem nenhuma marca de removida. Se o jogador ainda cumpre a meta, o app dele a concede de novo sozinho na próxima vez que abrir. Em **Admin → Jogadores**, o link **Conferir conquistas pendentes** procura quem já atingiu uma conquista e não recebeu e concede todas de uma vez (o **Assíduo** fica de fora, pois depende de faltas). Só o admin concede/remove, e o bônus é sempre o da conquista (ou zero).
 
 **Por que alguém pode ficar sem a conquista automática:** o resgate é feito pelo app do próprio jogador, quando ele abre o app depois de atingir a meta. Se o aparelho dele está com uma versão antiga do app, ou nunca abriu depois da aprovação no time, o resgate não acontece. O app agora tenta de novo se a primeira tentativa falhar, e a conferência do admin cobre os casos que ficaram para trás.
 
@@ -425,6 +427,11 @@ Em **Admin → Jogadores**, cada coluna (Nome, E-mail, Time, Status, Vencimento,
 ## Endereço antigo: instalações que não atualizavam
 
 Quem instalou o app pelo endereço antigo (`aacn-app.web.app`) ficava preso na última versão, porque o arquivo de atualização (`/sw.js`) era redirecionado e o navegador não aceita isso. O endereço antigo agora serve um `sw.js` que limpa o cache, se desinstala e recarrega a aba, que cai no endereço novo. Todo o resto do endereço antigo continua redirecionando para o novo.
+
+### Conquistas dadas pela diretoria
+
+- **Mão amiga** (ícone "Lar de pé", **30 créditos**) e **Mercenários Cascavel 11** (**sem créditos**) não têm meta que o app confira: só o **admin** concede, na ficha do jogador. Elas aparecem apenas para quem as tem. Na concessão da Mão amiga dá para desmarcar o pagamento dos 30 créditos.
+- **Aviso na tela:** sempre que o jogador ganha uma conquista (automática ou concedida pela diretoria), aparece a janela "Conquista desbloqueada" com o ícone e os créditos, até ele tocar em **Ok**. O "já vi" fica guardado **no aparelho**: em outro celular o aviso das conquistas dos últimos 30 dias aparece de novo, e quem passa mais de 30 dias sem abrir o app não vê o aviso das antigas.
 
 ## Meu histórico e conquistas
 
@@ -675,7 +682,7 @@ No **dia do aniversário** (data de nascimento do cadastro), o associado vê log
 
 As regras são verificadas contra o Firebase com a API de testes de regras, caso a caso (o que organizador, tesoureiro, admin e
 jogador podem e não podem fazer). O executor está **no repositório**: `npm run test:regras` (ou `node scripts/testar-regras.cjs`) (precisa do
-`firebase-tools` global e de `firebase login`; não grava nada no banco). Hoje tem **324 casos**, cobrindo as regras criadas
+`firebase-tools` global e de `firebase login`; não grava nada no banco). Hoje tem **332 casos**, cobrindo as regras criadas
 a partir da baixa com log: baixa/estorno, desfazer ajuste, histórico de ações, caixa, prestação de contas, ranking, leitura de
 avisos, foto obrigatória (cadastro e inscrição em jogo), pesos, sorteio de times, a lista de inscritos, a sequência de mensalidades, o fim do Assíduo, o convidado do check-in, o bônus de aniversário (inclusive o fuso de Brasília e o 29/02), o jogo cancelado, a cobrança Pix com o valor da mensalidade, a hora do servidor na inscrição, o cartão e a foto públicos e o valor pago em dinheiro. **Limite:** a API de testes não representa datas gravadas no banco, então a regra dos 30 dias de conta (que compara a data de criação) só é conferida na compilação das regras; os demais casos de data usam a hora da requisição. `RULES=outro.rules node scripts/testar-regras.cjs`
 testa uma versão alterada das regras (serve para conferir que um teste realmente "pega" uma falha). **Observação:** a bateria

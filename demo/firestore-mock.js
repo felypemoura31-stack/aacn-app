@@ -317,6 +317,7 @@ function runQuery(q) {
     rows = rows.filter(([, d]) => {
       if (c.op === '==') return d[c.field] === c.value
       if (c.op === 'in') return c.value.includes(d[c.field])
+      if (c.op === '>=') return d[c.field] >= c.value
       return true
     })
   }

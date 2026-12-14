@@ -4,7 +4,8 @@ import { auditar } from './auditoria'
 import { lancar, lerCarteira } from './credits'
 import { temCargo } from './roles'
 import { MESES_PARA_UM_ANO } from './sequencia'
-import type { Estatisticas, Player } from '../types'
+import { paraMillis } from './status'
+import type { ConquistaResgatada, Estatisticas, Player } from '../types'
 
 export interface ContextoConquistas {
   jogos: number
@@ -95,7 +96,23 @@ export const CONQUISTAS: DefConquista[] = [
     icone: '★',
     ok: (c) => c.timeAprovado,
   },
+  // concedidas só pela diretoria (não há meta que o app confira); aparecem apenas para quem as tem
+  { id: 'maoamiga', titulo: 'Mão amiga', desc: 'Concedida pela diretoria', bonus: 30, grupo: 'associacao', icone: '★', exclusiva: true, ok: () => false },
+  { id: 'cascavel11', titulo: 'Mercenários Cascavel 11', desc: 'Concedida pela diretoria', bonus: 0, grupo: 'associacao', icone: '★', exclusiva: true, ok: () => false },
 ]
+
+/**
+ * Conquistas a avisar na tela: as que o jogador tem, ainda não viu neste aparelho e ganhou há pouco (sem o limite de dias,
+ * um aparelho novo mostraria todas as antigas de uma vez).
+ */
+export const DIAS_PARA_AVISAR = 30
+export function conquistasNovas(docs: ConquistaResgatada[], vistas: ReadonlySet<string>, agora = Date.now()) {
+  return docs.filter((d) => {
+    if (vistas.has(d.conquista)) return false
+    const ms = paraMillis(d.criadoEm) // recém-gravada, ainda sem a hora do servidor: é nova
+    return ms == null || agora - ms < DIAS_PARA_AVISAR * 86_400_000
+  })
+}
 
 export const GRUPOS: { id: GrupoConquista; titulo: string }[] = [
   { id: 'jogos', titulo: 'Jogos' },
@@ -170,16 +187,17 @@ export async function concederConquista(
   const ref = doc(db, 'conquistas', `${alvo.uid}_${c.id}`)
   if ((await getDoc(ref)).exists()) throw new Error('Esta conquista já foi concedida.')
 
+  const paga = creditar && c.bonus > 0
   const batch = writeBatch(db)
   batch.set(ref, {
     uid: alvo.uid,
     conquista: c.id,
-    creditos: creditar ? c.bonus : 0,
+    creditos: paga ? c.bonus : 0,
     criadoEm: serverTimestamp(),
     concedidaPor: admin.uid,
     concedidaPorNome: admin.nome,
   })
-  if (creditar) {
+  if (paga) {
     const carteira = await lerCarteira(alvo.uid)
     lancar(batch, {
       uid: alvo.uid,
@@ -194,7 +212,7 @@ export async function concederConquista(
   }
   auditar(batch, {
     acao: 'conquista_concedida',
-    resumo: `Concedeu a conquista "${c.titulo}" a ${alvo.nome}${creditar ? ` (+${c.bonus} créditos)` : ' (sem créditos)'}`,
+    resumo: `Concedeu a conquista "${c.titulo}" a ${alvo.nome}${paga ? ` (+${c.bonus} créditos)` : ' (sem créditos)'}`,
     autor: { uid: admin.uid, nome: admin.nome },
     alvo: { uid: alvo.uid, nome: alvo.nome },
   })

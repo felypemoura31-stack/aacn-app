@@ -502,6 +502,17 @@ t('foto publica: NAO gigante', 'DENY', 'u1', 'create', 'publicFotos/u1', { fotoU
 t('foto publica: o dono apaga a propria foto', 'ALLOW', 'u1', 'delete', 'publicFotos/u1', null, { fotoUrl: FOTO_REAL }, dono())
 t('foto publica: NAO apaga a de outro', 'DENY', 'u2', 'delete', 'publicFotos/u1', null, { fotoUrl: FOTO_REAL }, [mockGet('get', 'players/u2', u2)])
 
+// ===== conquistas concedidas pela diretoria: Mao amiga (30) e Mercenarios Cascavel 11 (sem creditos)
+const concedida = (conquista, creditos) => ({ uid: 'u2', conquista, creditos, concedidaPor: 'a1', concedidaPorNome: 'Adm' })
+t('maoamiga: admin concede com 30 creditos', 'ALLOW', 'a1', 'create', 'conquistas/u2_maoamiga', concedida('maoamiga', 30), null, adm())
+t('maoamiga: admin concede sem creditos', 'ALLOW', 'a1', 'create', 'conquistas/u2_maoamiga', concedida('maoamiga', 0), null, adm())
+t('maoamiga: NAO com outro valor', 'DENY', 'a1', 'create', 'conquistas/u2_maoamiga', concedida('maoamiga', 31), null, adm())
+t('cascavel: admin concede sem creditos', 'ALLOW', 'a1', 'create', 'conquistas/u2_cascavel11', concedida('cascavel11', 0), null, adm())
+t('cascavel: NAO paga creditos', 'DENY', 'a1', 'create', 'conquistas/u2_cascavel11', concedida('cascavel11', 30), null, adm())
+t('conquista que nao existe: admin NAO concede', 'DENY', 'a1', 'create', 'conquistas/u2_inventada', concedida('inventada', 0), null, adm())
+t('maoamiga: jogador NAO resgata sozinho', 'DENY', 'u1', 'create', 'conquistas/u1_maoamiga', { uid: 'u1', conquista: 'maoamiga', creditos: 30 }, null, dono())
+t('cascavel: jogador NAO resgata sozinho', 'DENY', 'u1', 'create', 'conquistas/u1_cascavel11', { uid: 'u1', conquista: 'cascavel11', creditos: 0 }, null, dono())
+
 // ---------- execucao
 ;(async () => {
   const token = await auth.getAccessToken(cfg.tokens.refresh_token, [])

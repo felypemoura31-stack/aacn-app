@@ -56,7 +56,7 @@ export function SelosConquistas({
   return (
     <div className={`no-print panel p-5 ${className}`}>
       <h2 className="text-sm font-bold text-ink">
-        {titulo} {ids && <span className="font-normal text-mute">({ganhas.length}/{CONQUISTAS.length})</span>}
+        {titulo} {ids && <span className="font-normal text-mute">({ganhas.length}/{CONQUISTAS.filter((c) => !c.exclusiva || ids.has(c.id)).length})</span>}
       </h2>
       {editavel && ganhas.length > 0 && (
         <p className="mt-1 text-[11px] text-mute">

@@ -2,7 +2,8 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type R
 import { collection, doc, onSnapshot, query, where } from 'firebase/firestore'
 import { db } from '../firebase'
 import { useAuth } from './AuthContext'
-import { CONQUISTAS, contextoDoJogador, reivindicarConquista, type ContextoConquistas, type DefConquista } from '../lib/conquistas'
+import { CONQUISTAS, conquistasNovas, contextoDoJogador, reivindicarConquista, type ContextoConquistas, type DefConquista } from '../lib/conquistas'
+import { IconeConquista } from '../components/IconeConquista'
 import { formatarCreditos } from '../lib/credits'
 import type { ConquistaResgatada, Estatisticas } from '../types'
 
@@ -26,6 +27,16 @@ interface ConquistasValue {
 
 const Ctx = createContext<ConquistasValue | undefined>(undefined)
 
+// quais avisos de conquista a pessoa já fechou neste aparelho
+const chaveVistas = (uid: string) => `conquistas-vistas-${uid}`
+function lerVistas(uid: string): Set<string> {
+  try {
+    return new Set(JSON.parse(localStorage.getItem(chaveVistas(uid)) ?? '[]') as string[])
+  } catch {
+    return new Set()
+  }
+}
+
 /**
  * Acompanha as conquistas do jogador logado e, quando uma é atingida, resgata o bônus de
  * créditos sozinha (o banco confere a meta). Fica no topo do app para o bônus cair mesmo
@@ -37,7 +48,7 @@ export function ConquistasProvider({ children }: { children: ReactNode }) {
   const [stats, setStats] = useState<Estatisticas | null | undefined>(undefined)
   const [resgatadas, setResgatadas] = useState<Record<string, ConquistaResgatada> | null>(null)
   const [sequencia, setSequencia] = useState(0)
-  const [avisos, setAvisos] = useState<{ id: string; texto: string }[]>([])
+  const [vistas, setVistas] = useState<Set<string>>(new Set())
   const ocupado = useRef(false)
   const falhou = useRef(new Set<string>())
   const tentativas = useRef(new Map<string, number>())
@@ -47,7 +58,7 @@ export function ConquistasProvider({ children }: { children: ReactNode }) {
     setStats(undefined)
     setResgatadas(null)
     setSequencia(0)
-    setAvisos([])
+    setVistas(uid ? lerVistas(uid) : new Set())
     falhou.current.clear()
     tentativas.current.clear()
     if (!uid) return
@@ -88,7 +99,6 @@ export function ConquistasProvider({ children }: { children: ReactNode }) {
       for (const c of pendentes) {
         try {
           await reivindicarConquista(player, c)
-          setAvisos((a) => [...a, { id: c.id, texto: `${c.titulo}: +${formatarCreditos(c.bonus)} créditos` }])
         } catch (e) {
           // tenta de novo em alguns segundos (conexão ruim, saldo desatualizado); depois de 3 falhas desiste até reabrir o app
           const n = (tentativas.current.get(c.id) ?? 0) + 1
@@ -111,19 +121,39 @@ export function ConquistasProvider({ children }: { children: ReactNode }) {
 
   const bonusRecebido = conquistas.reduce((s, c) => s + c.pago, 0)
 
+  const novas = conquistasNovas(Object.values(resgatadas ?? {}), vistas).flatMap((d) => {
+    const def = CONQUISTAS.find((c) => c.id === d.conquista)
+    return def ? [{ def, creditos: Number(d.creditos ?? 0) }] : []
+  })
+  function fecharAviso() {
+    const todas = new Set([...vistas, ...novas.map((n) => n.def.id)])
+    setVistas(todas)
+    try {
+      if (uid) localStorage.setItem(chaveVistas(uid), JSON.stringify([...todas]))
+    } catch {
+      // sem armazenamento no aparelho o aviso volta na próxima abertura
+    }
+  }
+
   return (
     <Ctx.Provider value={{ carregando: stats === undefined || resgatadas === null, contexto, conquistas, bonusRecebido }}>
       {children}
-      {avisos.length > 0 && (
-        <div className="no-print fixed inset-x-0 bottom-4 z-50 flex justify-center px-4">
-          <div className="chamfer panel w-full max-w-sm border-gold/50 p-4 shadow-lg">
-            <p className="text-xs font-bold uppercase tracking-widest text-gold">Conquista desbloqueada</p>
-            {avisos.map((a) => (
-              <p key={a.id} className="mt-1 text-sm text-ink">
-                ★ {a.texto}
+      {novas.length > 0 && (
+        <div role="status" className="no-print fixed inset-x-0 bottom-4 z-50 flex justify-center px-4">
+          <div className="chamfer panel max-h-[70vh] w-full max-w-sm overflow-y-auto border-gold/50 p-4 shadow-lg">
+            <p className="text-xs font-bold uppercase tracking-widest text-gold">
+              {novas.length === 1 ? 'Conquista desbloqueada' : 'Conquistas desbloqueadas'}
+            </p>
+            {novas.map(({ def, creditos }) => (
+              <p key={def.id} className="mt-2 flex items-center gap-3 text-sm text-ink">
+                <IconeConquista id={def.id} tamanho={40} className="shrink-0" />
+                <span>
+                  {def.titulo}
+                  {creditos > 0 && <span className="block text-xs text-gold">+{formatarCreditos(creditos)} créditos</span>}
+                </span>
               </p>
             ))}
-            <button onClick={() => setAvisos([])} className="btn-ghost mt-3 w-full">
+            <button onClick={fecharAviso} className="btn-ghost mt-3 w-full">
               Ok
             </button>
           </div>

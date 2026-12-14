@@ -8,6 +8,7 @@ import { SelosConquistas } from '../components/SelosConquistas'
 import { AvisosPanel } from '../components/AvisosPanel'
 import { AvisoMensalidade } from '../components/AvisoMensalidade'
 import { DestaqueAniversario } from '../components/AvisoAniversario'
+import { ProximosJogos } from '../components/ProximosJogos'
 import { salvarDestaques } from '../lib/publicCard'
 import { iniciarTelaCheia, useEhCelular } from '../lib/telaCheia'
 import { useTeam } from '../lib/useTeam'
@@ -48,6 +49,7 @@ export function Card() {
     <div className="mx-auto max-w-5xl px-4 py-6">
       <DestaqueAniversario />
       <AvisoMensalidade player={player} />
+      <ProximosJogos uid={player.uid} />
 
       <div className="grid items-start gap-6 lg:grid-cols-[26rem_minmax(0,1fr)]">
         <div className="min-w-0">

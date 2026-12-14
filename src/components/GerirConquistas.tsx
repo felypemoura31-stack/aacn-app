@@ -74,7 +74,7 @@ export function GerirConquistas({ uid, nome }: { uid: string; nome: string }) {
     >
       <span className="flex items-center gap-1.5">
         <IconeConquista id={c.id} tamanho={16} apagado={!conquistada} />
-        {conquistada ? c.titulo : `${c.titulo} · +${formatarCreditos(c.bonus)}`}
+        {conquistada || c.bonus === 0 ? c.titulo : `${c.titulo} · +${formatarCreditos(c.bonus)}`}
       </span>
     </button>
   )
@@ -126,11 +126,13 @@ export function GerirConquistas({ uid, nome }: { uid: string; nome: string }) {
                 )}
                 <p className="mt-1 text-[11px] text-mute/80">A conquista volta a ficar “a conquistar”. Se ele ainda cumpre a meta, recebe de novo ao abrir o app.</p>
               </>
-            ) : (
+            ) : sel.bonus > 0 ? (
               <label className="mt-2 flex items-center gap-2 text-xs text-mute">
                 <input type="checkbox" checked={mexerNosCreditos} onChange={(e) => setMexerNosCreditos(e.target.checked)} />
                 Pagar o bônus de +{formatarCreditos(sel.bonus)} créditos
               </label>
+            ) : (
+              <p className="mt-2 text-xs text-mute">Esta conquista não dá créditos.</p>
             )}
             {erro && <p className="mt-2 text-xs text-danger">{erro}</p>}
             <div className="mt-3 flex gap-2">

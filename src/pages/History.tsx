@@ -122,7 +122,7 @@ export function History() {
               </ul>
             </div>
           ))}
-          <p className="mt-4 text-[11px] text-mute/70">Cada conquista paga um bônus único em créditos, que cai sozinho na carteira.</p>
+          <p className="mt-4 text-[11px] text-mute/70">Os créditos de uma conquista caem uma vez só na carteira. Algumas, concedidas pela diretoria, não dão créditos.</p>
         </section>
 
         <section>

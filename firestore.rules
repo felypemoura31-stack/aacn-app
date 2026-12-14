@@ -114,8 +114,10 @@ service cloud.firestore {
       return {
         'primeiro': 5, 'campo': 10, 'veterano': 15, 'lenda': 20,
         'noturno1': 5, 'penumbra': 5, 'escuridao': 10, 'sombras': 20,
-        'emdia': 30, 'ano': 100, 'time': 5, 'parceiro': 10
-      }.get(c, 0);
+        'emdia': 30, 'ano': 100, 'time': 5, 'parceiro': 10,
+        // concedidas só pela diretoria (não há meta em conquistaElegivel, então o jogador não as resgata)
+        'maoamiga': 30, 'cascavel11': 0
+      }.get(c, -1); // -1 = conquista que não existe
     }
 
     function metaJogos(c) {
@@ -598,7 +600,7 @@ service cloud.firestore {
         request.resource.data.uid is string &&
         request.resource.data.conquista is string &&
         cid == request.resource.data.uid + '_' + request.resource.data.conquista &&
-        bonusConquista(request.resource.data.conquista) > 0 &&
+        bonusConquista(request.resource.data.conquista) >= 0 &&
         (request.resource.data.creditos == bonusConquista(request.resource.data.conquista) || request.resource.data.creditos == 0) &&
         request.resource.data.concedidaPor == request.auth.uid &&
         request.resource.data.get('criadoEm', request.time) == request.time;

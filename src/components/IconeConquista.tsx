@@ -10,6 +10,8 @@ import emdia from '../assets/conquistas/emdia.svg'
 import ano from '../assets/conquistas/ano.svg'
 import time from '../assets/conquistas/time.svg'
 import parceiro from '../assets/conquistas/parceiro.svg'
+import maoamiga from '../assets/conquistas/maoamiga.svg'
+import cascavel11 from '../assets/conquistas/cascavel11.svg'
 
 /**
  * Ícones táticos das conquistas (arquivos SVG em src/assets/conquistas). Nas séries de jogos jogados e de
@@ -29,6 +31,8 @@ const ICONES: Record<string, string> = {
   ano,
   time,
   parceiro,
+  maoamiga,
+  cascavel11,
 }
 
 /** Ícone de uma conquista (pelo id). `tamanho` é o lado em pixels; sem `tamanho`, o tamanho vem do CSS. */
