@@ -675,7 +675,7 @@ No **dia do aniversário** (data de nascimento do cadastro), o associado vê log
 Ficam todas no bloco "Animações" de `src/index.css` (só CSS, sem biblioteca) e desligam na impressão e para quem ativou "reduzir movimento" no aparelho.
 
 - Toda página entra com os blocos em sequência (`<main class="pagina">` no `App.tsx`). Numa lista ou grade nova, a classe `escalonado` faz os itens entrarem um por um.
-- A carteirinha gira ao abrir a tela inicial, recebe um reflexo e, com mouse, inclina na direção do ponteiro.
+- A carteirinha gira ao abrir a tela inicial, recebe um reflexo e, com mouse, inclina na direção do ponteiro. No celular ela faz paralaxe com os sensores de movimento (`src/lib/paralaxe.ts`); no iPhone aparece antes o botão **Ativar efeito 3D**, porque o Safari só libera o sensor depois de um toque. Na tela cheia o efeito fica desligado, para o QR ficar parado.
 - Janelas usam a classe `modal`; avisos abaixo do menu, `desce`; barras de gráfico, `barra`.
 - O saldo de créditos corre do valor antigo até o novo (`src/lib/useContagem.ts`).
 - As entradas usam `animation-fill-mode: backwards` de propósito: um `transform` que sobrasse depois da animação prenderia os modais `fixed` dentro da página.

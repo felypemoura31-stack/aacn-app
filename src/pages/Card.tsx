@@ -11,6 +11,7 @@ import { DestaqueAniversario } from '../components/AvisoAniversario'
 import { ProximosJogos } from '../components/ProximosJogos'
 import { salvarDestaques } from '../lib/publicCard'
 import { iniciarTelaCheia, useEhCelular } from '../lib/telaCheia'
+import { useParalaxe } from '../lib/paralaxe'
 import { useTeam } from '../lib/useTeam'
 import { useConquistas } from '../contexts/ConquistasContext'
 
@@ -36,6 +37,7 @@ export function Card() {
   const { conquistas, carregando } = useConquistas()
   const celular = useEhCelular()
   const [telaCheia, setTelaCheia] = useState(false)
+  const paralaxe = useParalaxe(celular && !telaCheia)
   const desfazer = useRef<(() => void) | null>(null)
 
   // Celular: tocar na carteirinha abre em tela cheia, deitada, com a tela ligada (para o parceiro ler o QR code)
@@ -66,6 +68,7 @@ export function Card() {
       <div className="grid items-start gap-6 lg:grid-cols-[26rem_minmax(0,1fr)]">
         <div className="min-w-0">
           <div
+            ref={paralaxe.ref}
             className={`cartao-vivo ${celular ? 'cursor-pointer' : ''}`}
             {...(celular
               ? {
@@ -86,6 +89,14 @@ export function Card() {
             />
           </div>
           {celular && <p className="no-print mt-2 text-center text-xs text-accent-hi">Toque na carteirinha para abrir em tela cheia e mostrar o QR code.</p>}
+          {paralaxe.ativar && (
+            <button type="button" onClick={paralaxe.ativar} className="btn-ghost no-print mx-auto mt-2 block">
+              Ativar efeito 3D
+            </button>
+          )}
+          {paralaxe.recusado && (
+            <p className="no-print mt-2 text-center text-xs text-mute">O iPhone não liberou o sensor de movimento. Feche o app e abra de novo para tentar outra vez.</p>
+          )}
 
           <div className="no-print mt-4 flex flex-wrap items-center justify-center gap-2">
             <button onClick={() => window.print()} className="btn-primary">
