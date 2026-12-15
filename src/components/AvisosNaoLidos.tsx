@@ -29,7 +29,7 @@ export function AvisosNaoLidos() {
     <div className="no-print border-b border-gold/40 bg-gold/10">
       <div className="mx-auto max-w-5xl space-y-2 px-4 py-3">
         {mostrar.map((a) => (
-          <article key={a.id} className="rounded-sm border border-gold/40 bg-surface px-4 py-3">
+          <article key={a.id} className="desce rounded-sm border border-gold/40 bg-surface px-4 py-3">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-sm font-bold text-ink">

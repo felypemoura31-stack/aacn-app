@@ -154,7 +154,7 @@ export function Navbar() {
           role="dialog"
           aria-label="Menu"
           aria-hidden={!aberto}
-          className={`fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r border-line bg-surface transition-transform duration-200 ${soCelular} ${aberto ? 'translate-x-0' : '-translate-x-full'}`}
+          className={`fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r border-line bg-surface transition-transform duration-300 ease-out ${soCelular} ${aberto ? 'translate-x-0' : '-translate-x-full'}`}
           style={{ borderTop: '2px solid var(--color-accent)' }}
         >
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
@@ -174,7 +174,7 @@ export function Navbar() {
             </button>
           </div>
 
-          <div className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
+          <div className="menu-itens flex-1 space-y-5 overflow-y-auto px-3 py-4">
             {/* só no celular: os links de associado (no computador ficam na barra de cima) */}
             <div className="space-y-0.5 md:hidden">
               {links.map((l) => (

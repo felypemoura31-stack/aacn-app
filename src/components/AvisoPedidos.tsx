@@ -30,7 +30,7 @@ export function AvisoPedidos() {
   }
 
   return (
-    <div className="no-print border-b border-gold/40 bg-gold/10 px-4 py-2 text-sm">
+    <div className="desce no-print border-b border-gold/40 bg-gold/10 px-4 py-2 text-sm">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2">
         <p className="min-w-0 flex-1 text-gold">
           <span aria-hidden="true">🔔 </span>

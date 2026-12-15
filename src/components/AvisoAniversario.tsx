@@ -69,7 +69,7 @@ export function AvisoAniversario() {
   }
 
   return (
-    <div className="no-print border-b border-gold/60 bg-gold/15">
+    <div className="desce no-print border-b border-gold/60 bg-gold/15">
       <div className="mx-auto max-w-5xl px-4 py-3">
         <article className="rounded-sm border-2 border-gold bg-surface px-4 py-3">
           <div className="flex items-start justify-between gap-3">

@@ -40,7 +40,7 @@ export function ProximosJogos({ uid }: { uid: string }) {
       <h2 id="proximos-jogos" className="mb-2 text-sm font-bold text-ink">
         Próximos jogos
       </h2>
-      <ul className="space-y-2">
+      <ul className="escalonado space-y-2">
         {proximos.map((g) => {
           const minha = minhas.get(g.id)
           const cancelado = g.status === 'cancelado'

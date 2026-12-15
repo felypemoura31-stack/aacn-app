@@ -140,13 +140,13 @@ export function ConquistasProvider({ children }: { children: ReactNode }) {
       {children}
       {novas.length > 0 && (
         <div role="status" className="no-print fixed inset-x-0 bottom-4 z-50 flex justify-center px-4">
-          <div className="chamfer panel max-h-[70vh] w-full max-w-sm overflow-y-auto border-gold/50 p-4 shadow-lg">
+          <div className="conquista-aviso chamfer panel max-h-[70vh] w-full max-w-sm overflow-y-auto border-gold/50 p-4 shadow-lg">
             <p className="text-xs font-bold uppercase tracking-widest text-gold">
               {novas.length === 1 ? 'Conquista desbloqueada' : 'Conquistas desbloqueadas'}
             </p>
             {novas.map(({ def, creditos }) => (
               <p key={def.id} className="mt-2 flex items-center gap-3 text-sm text-ink">
-                <IconeConquista id={def.id} tamanho={40} className="shrink-0" />
+                <IconeConquista id={def.id} tamanho={40} className="conquista-icone shrink-0" />
                 <span>
                   {def.titulo}
                   {creditos > 0 && <span className="block text-xs text-gold">+{formatarCreditos(creditos)} créditos</span>}

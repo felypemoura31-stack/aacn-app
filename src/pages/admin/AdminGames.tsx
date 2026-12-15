@@ -515,7 +515,7 @@ export function AdminGames() {
       </div>
 
       {lista && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/85 p-4">
+        <div className="modal fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/85 p-4">
           <div className="panel my-4 w-full max-w-md space-y-3 p-5">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold text-ink">Lista para WhatsApp: {lista.nome}</h2>

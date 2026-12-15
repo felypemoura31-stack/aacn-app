@@ -89,7 +89,7 @@ export function CropFoto({ file, onCancel, onConfirm }: CropFotoProps) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/85 p-4">
+    <div className="modal fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/85 p-4">
       <div className="panel w-full max-w-sm p-5">
         <h2 className="mb-1 text-sm font-bold text-ink">Enquadre o rosto</h2>
         <p className="mb-3 text-xs text-mute">

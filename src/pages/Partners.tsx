@@ -88,7 +88,7 @@ export function Partners() {
       {parceiros === null && <p className="text-sm text-mute">Carregando...</p>}
       {parceiros && lista.length === 0 && <p className="text-sm text-mute/70">Nenhum parceiro encontrado.</p>}
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="escalonado grid gap-3 sm:grid-cols-2">
         {lista.map((p) => {
           const zap = p.telefone ? linkWhatsapp(p.telefone, 'Olá! Sou associado da AACN.') : null
           return (

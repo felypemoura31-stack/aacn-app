@@ -670,6 +670,16 @@ No **dia do aniversário** (data de nascimento do cadastro), o associado vê log
 - **Conta com mais de 30 dias:** o bônus só vale para quem se cadastrou há mais de 30 dias (regra do banco `contaComMaisDe30Dias`); senão bastaria preencher a data de nascimento com o dia de hoje para ganhar 10 créditos no cadastro. O aviso nem aparece para conta nova.
 - **Limite honesto:** o app não envia notificação (push) de aniversário; o aviso aparece quando a pessoa abre o app naquele dia.
 
+## Animações
+
+Ficam todas no bloco "Animações" de `src/index.css` (só CSS, sem biblioteca) e desligam na impressão e para quem ativou "reduzir movimento" no aparelho.
+
+- Toda página entra com os blocos em sequência (`<main class="pagina">` no `App.tsx`). Numa lista ou grade nova, a classe `escalonado` faz os itens entrarem um por um.
+- A carteirinha gira ao abrir a tela inicial, recebe um reflexo e, com mouse, inclina na direção do ponteiro.
+- Janelas usam a classe `modal`; avisos abaixo do menu, `desce`; barras de gráfico, `barra`.
+- O saldo de créditos corre do valor antigo até o novo (`src/lib/useContagem.ts`).
+- As entradas usam `animation-fill-mode: backwards` de propósito: um `transform` que sobrasse depois da animação prenderia os modais `fixed` dentro da página.
+
 ## Segurança e desempenho do site (revisão geral)
 
 - **Cabeçalhos** no Hosting: `X-Frame-Options: DENY` (o app não abre dentro de quadro de outro site), `X-Content-Type-Options: nosniff` e `Referrer-Policy: strict-origin-when-cross-origin`.

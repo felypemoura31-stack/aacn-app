@@ -119,7 +119,7 @@ export function AdminConquistas() {
         A porcentagem é a parte dos associados que tem cada conquista. Toque numa para ver quem tem e conceder a várias pessoas de uma vez.
       </p>
 
-      <ul className="mb-6 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="escalonado mb-6 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {CONQUISTAS.map((c) => (
           <li key={c.id}>
             <button

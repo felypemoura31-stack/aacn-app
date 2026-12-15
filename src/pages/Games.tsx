@@ -105,7 +105,7 @@ export function Games() {
         </p>
       )}
 
-      <div className="mb-6 grid items-start gap-3 lg:grid-cols-2">
+      <div className="escalonado mb-6 grid items-start gap-3 lg:grid-cols-2">
         {abertos.length === 0 && <p className="text-sm text-mute/70">Nenhum jogo com inscrições abertas.</p>}
         {abertos.map((g) => {
           const p = porJogo.get(g.id)

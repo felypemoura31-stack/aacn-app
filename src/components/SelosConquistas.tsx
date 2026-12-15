@@ -65,7 +65,7 @@ export function SelosConquistas({
       )}
       {ids === null && <p className="mt-2 text-xs text-mute">Carregando...</p>}
       {ids && ganhas.length === 0 && <p className="mt-2 text-xs text-mute/70">Nenhuma conquista ainda. Elas aparecem aqui quando forem desbloqueadas.</p>}
-      <div className="mt-3 flex flex-wrap gap-2">
+      <div className="escalonado estourando mt-3 flex flex-wrap gap-2">
         {ganhas.map((c) => {
           const ordem = lista.indexOf(c.id)
           const marcada = ordem >= 0

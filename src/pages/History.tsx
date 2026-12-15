@@ -71,7 +71,7 @@ export function History() {
       <h1 className="text-xl font-bold text-ink">Meu histórico</h1>
       <p className="mb-4 text-sm text-mute">Associado desde {formatarData(desde)}.</p>
 
-      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="escalonado mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Kpi titulo="Jogos jogados" valor={dados.presentes} />
         <Kpi titulo="Frequência" valor={dados.frequencia === null ? '—' : `${dados.frequencia}%`} detalhe={dados.faltas ? `${dados.faltas} falta(s)` : 'sem faltas'} />
         <Kpi titulo="Mensalidades" valor={dados.pagas} detalhe={reais(dados.totalPago)} />
@@ -132,7 +132,7 @@ export function History() {
 
         <section>
       <h2 className="mb-2 text-sm font-bold text-ink">Jogos que você jogou</h2>
-      <div className="space-y-2">
+      <div className="escalonado space-y-2">
         {dados.jogados.length === 0 && <p className="text-sm text-mute/70">Você ainda não tem presença registrada.</p>}
         {dados.jogados.map(({ p, g }) => (
           <div key={p.id} className="flex justify-between rounded-sm border border-line bg-surface2 px-4 py-2 text-sm">

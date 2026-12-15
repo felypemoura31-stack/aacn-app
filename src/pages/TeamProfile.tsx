@@ -156,7 +156,7 @@ export function TeamProfile() {
       <h2 className="mb-3 mt-8 text-sm font-semibold text-ink">Membros</h2>
       {lista === null && <p className="text-sm text-mute">Carregando...</p>}
       {lista?.length === 0 && <p className="text-sm text-mute/70">Este time ainda não tem membros aprovados.</p>}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="escalonado grid grid-cols-2 gap-3 sm:grid-cols-4">
         {lista?.map((m) => {
           return (
             <div key={m.uid} className="panel p-3 text-center">

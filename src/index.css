@@ -73,6 +73,188 @@ h2 {
   @apply rounded-sm border border-line px-4 py-2 text-sm font-medium text-mute hover:bg-surface2 hover:text-ink;
 }
 
+/* ===== Animações =====
+   Só na tela e só para quem não pediu menos movimento no aparelho.
+   As entradas usam `backwards`: ao terminar não sobra transform, que prenderia os modais `fixed` dentro da página. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @keyframes entra {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+  }
+  @keyframes surge {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes aproxima {
+    from {
+      opacity: 0;
+      transform: translateY(20px) scale(0.95);
+    }
+  }
+  @keyframes desce {
+    from {
+      opacity: 0;
+      transform: translateY(-12px);
+    }
+  }
+  @keyframes desliza {
+    from {
+      opacity: 0;
+      transform: translateX(-18px);
+    }
+  }
+  @keyframes cresce {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes estoura {
+    from {
+      opacity: 0;
+      transform: scale(0.4) rotate(-18deg);
+    }
+  }
+  @keyframes vira {
+    from {
+      opacity: 0;
+      transform: perspective(900px) rotateY(-65deg) scale(0.92);
+    }
+  }
+  @keyframes brilho {
+    from {
+      transform: translateX(-110%);
+    }
+    to {
+      transform: translateX(110%);
+    }
+  }
+
+  /* página: os blocos entram um atrás do outro */
+  .pagina > * > *:not(.fixed) {
+    animation: entra 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  .pagina > * > *:nth-child(2):not(.fixed) { animation-delay: 70ms; }
+  .pagina > * > *:nth-child(3):not(.fixed) { animation-delay: 140ms; }
+  .pagina > * > *:nth-child(4):not(.fixed) { animation-delay: 210ms; }
+  .pagina > * > *:nth-child(5):not(.fixed) { animation-delay: 280ms; }
+  .pagina > * > *:nth-child(n + 6):not(.fixed) { animation-delay: 350ms; }
+
+  /* listas e grades: item por item (também quando os dados chegam depois) */
+  .escalonado > * {
+    animation: entra 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  .escalonado.estourando > * {
+    animation-name: estoura;
+    animation-timing-function: cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+  .escalonado > *:nth-child(2) { animation-delay: 55ms; }
+  .escalonado > *:nth-child(3) { animation-delay: 110ms; }
+  .escalonado > *:nth-child(4) { animation-delay: 165ms; }
+  .escalonado > *:nth-child(5) { animation-delay: 220ms; }
+  .escalonado > *:nth-child(6) { animation-delay: 275ms; }
+  .escalonado > *:nth-child(7) { animation-delay: 330ms; }
+  .escalonado > *:nth-child(8) { animation-delay: 385ms; }
+  .escalonado > *:nth-child(9) { animation-delay: 440ms; }
+  .escalonado > *:nth-child(n + 10) { animation-delay: 495ms; }
+
+  /* janelas: o fundo escurece e a caixa vem para a frente */
+  .modal {
+    animation: surge 0.2s ease-out backwards;
+  }
+  .modal > * {
+    animation: aproxima 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
+  }
+
+  /* avisos abaixo do menu */
+  .desce {
+    animation: desce 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+
+  /* menu lateral: os grupos entram ao abrir */
+  aside[aria-hidden='false'] .menu-itens > * {
+    animation: desliza 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  aside[aria-hidden='false'] .menu-itens > *:nth-child(2) { animation-delay: 50ms; }
+  aside[aria-hidden='false'] .menu-itens > *:nth-child(3) { animation-delay: 100ms; }
+  aside[aria-hidden='false'] .menu-itens > *:nth-child(4) { animation-delay: 150ms; }
+  aside[aria-hidden='false'] .menu-itens > *:nth-child(n + 5) { animation-delay: 200ms; }
+
+  /* o que estava recolhido aparece ao abrir */
+  details[open] > :not(summary) {
+    animation: entra 0.3s ease-out backwards;
+  }
+
+  .barra {
+    transform-origin: left;
+    animation: cresce 0.9s 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    transition: width 0.5s ease-out;
+  }
+
+  /* conquista desbloqueada */
+  .conquista-aviso {
+    animation: aproxima 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.35) backwards;
+  }
+  .conquista-aviso .conquista-icone {
+    animation: estoura 0.7s 0.25s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+  }
+
+  /* carteirinha: gira ao abrir, um reflexo passa por ela e, com mouse, ela inclina (--rx e --ry vêm de Card.tsx) */
+  .cartao-vivo .cc-frente {
+    transition: transform 0.25s ease-out;
+    animation: vira 0.9s 0.1s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  /* só com o mouse em cima: parada, a carteirinha fica sem transform (texto e QR nítidos) */
+  @media (hover: hover) {
+    .cartao-vivo:hover .cc-frente {
+      transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    }
+  }
+  .cartao-vivo .cc-frente::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(110deg, transparent 32%, rgba(74, 138, 240, 0.16) 43%, rgba(255, 255, 255, 0.55) 50%, rgba(240, 192, 46, 0.2) 57%, transparent 68%);
+    transform: translateX(-110%);
+    animation: brilho 1.3s 0.75s ease-in-out backwards;
+  }
+
+  /* toque e mouse */
+  .btn-primary,
+  .btn-ghost {
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+  }
+  .btn-primary:active:not(:disabled),
+  .btn-ghost:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+  .input {
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  a.panel,
+  button.panel {
+    transition: background-color 0.2s, border-color 0.2s, box-shadow 0.25s, transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  a.panel:active,
+  button.panel:active {
+    transform: scale(0.98);
+  }
+  @media (hover: hover) {
+    .btn-primary:hover:not(:disabled) {
+      box-shadow: 0 6px 20px -6px rgba(74, 138, 240, 0.65);
+    }
+    a.panel:hover:not(:active),
+    button.panel:hover:not(:active) {
+      transform: translateY(-3px);
+      border-color: var(--color-accent-hi);
+      box-shadow: 0 10px 26px -12px rgba(74, 138, 240, 0.55);
+    }
+  }
+}
+
 /* ===== Carteirinha: frente e verso no tamanho de cartão de crédito (85,6 x 54 mm) ===== */
 .cc-instrucoes {
   max-width: 171.2mm;

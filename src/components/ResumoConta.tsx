@@ -1,6 +1,7 @@
 import { CREDITOS_POR_REAL, formatarCreditos } from '../lib/credits'
 import { STATUS_COLORS, STATUS_LABELS, formatarData, statusEfetivo } from '../lib/status'
 import { useWallet } from '../lib/useWallet'
+import { useContagem } from '../lib/useContagem'
 import { PagamentoPix } from './PagamentoPix'
 import type { Player } from '../types'
 
@@ -8,13 +9,14 @@ import type { Player } from '../types'
 export function ResumoConta({ player }: { player: Player }) {
   const wallet = useWallet(player.uid)
   const status = statusEfetivo(player)
+  const creditos = useContagem(wallet?.creditos ?? 0)
 
   return (
     <div className="no-print panel p-5">
       <div className="grid grid-cols-2 gap-5">
         <div>
           <p className="text-[11px] uppercase tracking-widest text-mute/80">Créditos de jogo</p>
-          <p className="mt-1 text-3xl font-bold text-gold">{formatarCreditos(wallet?.creditos ?? 0)}</p>
+          <p className="mt-1 text-3xl font-bold text-gold">{formatarCreditos(creditos)}</p>
           <p className="mt-1 text-[11px] text-mute">R$ 1 pago = {CREDITOS_POR_REAL} créditos</p>
         </div>
         <div>

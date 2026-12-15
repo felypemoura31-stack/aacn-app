@@ -116,7 +116,7 @@ export function Ranking() {
 
       {r && (
         <>
-          <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="escalonado mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Kpi titulo="Jogos realizados" valor={est.jogosRealizados} detalhe={est.jogosNoturnos ? `${est.jogosNoturnos} noturno(s)` : rotuloPeriodo} />
             <Kpi titulo="Presenças" valor={est.presencas} detalhe={`${est.jogadores} jogador(es)`} />
             <Kpi titulo="Média por jogo" valor={est.mediaPorJogo.toLocaleString('pt-BR')} detalhe="presentes em cada jogo" />
@@ -147,7 +147,7 @@ export function Ranking() {
                 </div>
               </div>
               {linhas.length === 0 && <p className="text-sm text-mute/70">Ninguém com presença neste período.</p>}
-              <ol className="space-y-1.5">
+              <ol className="escalonado space-y-1.5">
                 {visiveis.map((l) => (
                   <li key={l.uid} className={`flex items-center gap-3 rounded-sm px-2 py-1.5 ${l.uid === player?.uid ? 'bg-accent/10 ring-1 ring-accent-hi/40' : ''}`}>
                     <Posicao n={l.posicao} />
@@ -170,7 +170,7 @@ export function Ranking() {
               <section className="panel p-4">
                 <h2 className="mb-3 text-sm font-bold text-ink">Times</h2>
                 {times.length === 0 && <p className="text-sm text-mute/70">Sem presença de times neste período.</p>}
-                <ol className="space-y-1.5">
+                <ol className="escalonado space-y-1.5">
                   {times.map((t) => (
                     <li key={t.time} className="flex items-center gap-3">
                       <Posicao n={t.posicao} />
@@ -199,7 +199,7 @@ export function Ranking() {
                         <b className="text-ink">{g.presentes}</b>
                       </div>
                       <div className="mt-0.5 h-2 overflow-hidden rounded-sm bg-surface2">
-                        <div className="h-full bg-accent-hi" style={{ width: `${(g.presentes / maxPresentes) * 100}%` }} />
+                        <div className="barra h-full bg-accent-hi" style={{ width: `${(g.presentes / maxPresentes) * 100}%` }} />
                       </div>
                     </div>
                   ))}

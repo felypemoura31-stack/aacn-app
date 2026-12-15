@@ -14,6 +14,18 @@ import { iniciarTelaCheia, useEhCelular } from '../lib/telaCheia'
 import { useTeam } from '../lib/useTeam'
 import { useConquistas } from '../contexts/ConquistasContext'
 
+// com o mouse, a carteirinha inclina na direção do ponteiro (o CSS lê --rx e --ry)
+function inclinar(e: React.PointerEvent<HTMLElement>) {
+  if (e.pointerType !== 'mouse') return
+  const r = e.currentTarget.getBoundingClientRect()
+  e.currentTarget.style.setProperty('--rx', `${(0.5 - (e.clientY - r.top) / r.height) * 10}deg`)
+  e.currentTarget.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - 0.5) * 12}deg`)
+}
+function endireitar(e: React.PointerEvent<HTMLElement>) {
+  e.currentTarget.style.removeProperty('--rx')
+  e.currentTarget.style.removeProperty('--ry')
+}
+
 /**
  * Tela inicial: a carteirinha de um lado e, ao lado dela (no computador), um resumo da conta, as
  * conquistas e os avisos. No celular tudo fica numa coluna só, com a carteirinha primeiro.
@@ -54,6 +66,7 @@ export function Card() {
       <div className="grid items-start gap-6 lg:grid-cols-[26rem_minmax(0,1fr)]">
         <div className="min-w-0">
           <div
+            className={`cartao-vivo ${celular ? 'cursor-pointer' : ''}`}
             {...(celular
               ? {
                   role: 'button',
@@ -61,9 +74,8 @@ export function Card() {
                   'aria-label': 'Abrir a carteirinha em tela cheia',
                   onClick: abrir,
                   onKeyDown: (e: React.KeyboardEvent) => (e.key === 'Enter' || e.key === ' ') && abrir(),
-                  className: 'cursor-pointer',
                 }
-              : {})}
+              : { onPointerMove: inclinar, onPointerLeave: endireitar })}
           >
             <CarteirinhaImpressao
               player={player}

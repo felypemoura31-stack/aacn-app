@@ -92,7 +92,7 @@ export function CropLogo({ file, titulo = 'Enquadre a imagem', onCancel, onConfi
   }
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto bg-black/85 p-4">
+    <div className="modal fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto bg-black/85 p-4">
       <div className="panel w-full max-w-sm p-5">
         <h2 className="mb-1 text-sm font-bold text-ink">{titulo}</h2>
         <p className="mb-3 text-xs text-mute">Arraste a imagem e use o zoom para escolher o que fica. O quadrado inteiro é o recorte; com o zoom no mínimo, a imagem aparece inteira.</p>

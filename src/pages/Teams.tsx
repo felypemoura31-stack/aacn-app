@@ -53,7 +53,7 @@ export function Teams() {
       {teams === null && <p className="text-sm text-mute">Carregando...</p>}
       {teams?.length === 0 && <p className="text-sm text-mute/70">Nenhum time cadastrado ainda.</p>}
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="escalonado grid grid-cols-2 gap-3 sm:grid-cols-3">
         {teams?.map((t) => (
           <Link
             key={t.id}

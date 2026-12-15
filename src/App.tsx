@@ -74,6 +74,7 @@ function App() {
       <AvisoAniversario />
       <AvisosNaoLidos />
       <AvisoPedidos />
+      <main className="pagina">
       <GuardaCadastro>
       <Suspense fallback={<p className="px-4 py-8 text-center text-sm text-mute">Carregando...</p>}>
       <Routes>
@@ -324,6 +325,7 @@ function App() {
       </Routes>
       </Suspense>
       </GuardaCadastro>
+      </main>
       </AvisosProvider>
       </PedidosProvider>
       </ConquistasProvider>

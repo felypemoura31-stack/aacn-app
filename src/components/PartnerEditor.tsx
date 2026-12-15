@@ -86,7 +86,7 @@ export function PartnerEditor({ parceiro, onClose, modo = 'admin' }: Props) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/85 p-4">
+    <div className="modal fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/85 p-4">
       <form onSubmit={salvar} className="panel my-4 w-full max-w-lg space-y-3 p-5">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-bold text-ink">{lojista ? `Minha loja: ${parceiro?.nome ?? ''}` : parceiro ? 'Editar parceiro' : 'Novo parceiro'}</h2>
