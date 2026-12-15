@@ -53,8 +53,11 @@ h2 {
   opacity: 0.6;
 }
 
-.panel {
-  @apply rounded-sm border border-line bg-surface;
+/* na camada components: fora dela o .panel venceria utilitários como border-danger/50 e border-gold/50 */
+@layer components {
+  .panel {
+    @apply rounded-sm border border-line bg-surface;
+  }
 }
 /* painel principal da tela: mantém a linha azul */
 .panel-destaque {
@@ -249,8 +252,14 @@ h2 {
     a.panel:hover:not(:active),
     button.panel:hover:not(:active) {
       transform: translateY(-3px);
-      border-color: var(--color-accent-hi);
-      box-shadow: 0 10px 26px -12px rgba(74, 138, 240, 0.55);
+    }
+    /* em components, para não apagar no hover a borda vermelha de um cancelado nem o ring de um selecionado */
+    @layer components {
+      a.panel:hover:not(:active),
+      button.panel:hover:not(:active) {
+        border-color: var(--color-accent-hi);
+        box-shadow: 0 10px 26px -12px rgba(74, 138, 240, 0.55);
+      }
     }
   }
 }
