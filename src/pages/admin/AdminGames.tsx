@@ -479,7 +479,7 @@ export function AdminGames() {
 
                   {gerenciaInscricoes && (
                     <div className="flex flex-wrap gap-2 pt-2">
-                      <select value={novoUid} onChange={(e) => setNovoUid(e.target.value)} className="input w-auto flex-1">
+                      <select value={novoUid} onChange={(e) => setNovoUid(e.target.value)} className="input min-w-0 flex-1 basis-56">
                         <option value="">Inscrever na hora (com check-in)...</option>
                         {players
                           .filter((p) => !lista.some((x) => x.uid === p.uid))
