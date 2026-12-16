@@ -67,6 +67,17 @@ h2 {
   }
 }
 
+/* insígnia grande do pop-up de conquista (--cor é a cor da borda do ícone) */
+.insignia svg {
+  width: 9rem;
+  height: 9rem;
+  margin: 0 auto;
+  filter: drop-shadow(0 0 8px var(--cor)); /* mesma cor da animação `halo`: com color-mix o Chrome interpola para amarelo */
+}
+.insignia .miolo {
+  transform-origin: 32px 32px;
+}
+
 /* painel principal da tela: mantém a linha azul */
 .panel-destaque {
   border-top: 2px solid var(--color-accent);
@@ -203,6 +214,51 @@ h2 {
   }
   .conquista-aviso .conquista-icone {
     animation: estoura 0.7s 0.25s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+  }
+
+  /* pop-up de conquista: a insígnia gira para a frente, o desenho salta e fica pulsando, a borda tracejada anda
+     e um reflexo atravessa por dentro (.miolo e .reflexo vêm de lib/insignia.ts) */
+  @keyframes salta {
+    from {
+      opacity: 0;
+      transform: scale(0.2) rotate(-30deg);
+    }
+  }
+  @keyframes pulsa {
+    50% {
+      transform: scale(1.09);
+    }
+  }
+  @keyframes halo {
+    50% {
+      filter: drop-shadow(0 0 22px var(--cor));
+    }
+  }
+  @keyframes marcha {
+    to {
+      stroke-dashoffset: -7.2;
+    }
+  }
+  @keyframes reflexo {
+    45%,
+    100% {
+      translate: 130px;
+    }
+  }
+  .popup-conquista[open] {
+    animation: aproxima 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
+  }
+  .insignia svg {
+    animation: vira 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) backwards, halo 2.4s 0.8s ease-in-out infinite;
+  }
+  .insignia .miolo {
+    animation: salta 0.7s 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) backwards, pulsa 2.2s 1.2s ease-in-out infinite;
+  }
+  .insignia polygon[stroke-dasharray] {
+    animation: marcha 1.6s linear infinite;
+  }
+  .insignia .reflexo {
+    animation: reflexo 2.8s 0.9s ease-in-out infinite;
   }
 
   /* carteirinha: gira ao abrir, um reflexo passa por ela e, com mouse, ela inclina (--rx e --ry vêm de Card.tsx) */

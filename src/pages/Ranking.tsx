@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { doc, onSnapshot } from 'firebase/firestore'
 import { db } from '../firebase'
 import { useAuth } from '../contexts/AuthContext'
+import { GradeDeConquistas } from '../components/GradeDeConquistas'
 import { rotuloDoMes } from '../lib/caixa'
 import { ehFinanceiro, temCargo } from '../lib/roles'
 import { construirRanking, estatisticas, jogosDoPeriodo, montarRanking, periodosDisponiveis, ranquearTimes, ultrapassou } from '../lib/ranking'
@@ -209,6 +210,8 @@ export function Ranking() {
           </div>
         </>
       )}
+
+      <GradeDeConquistas />
     </div>
   )
 }
