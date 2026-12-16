@@ -98,7 +98,7 @@ export const CONQUISTAS: DefConquista[] = [
   },
   // concedidas só pela diretoria (não há meta que o app confira); aparecem apenas para quem as tem
   { id: 'maoamiga', titulo: 'Mão amiga', desc: 'Ajudou na campanha da Vakinha', bonus: 30, grupo: 'associacao', icone: '★', exclusiva: true, ok: () => false },
-  { id: 'cascavel11', titulo: 'Mercenários Cascavel 11', desc: 'Concedida pela diretoria', bonus: 0, grupo: 'associacao', icone: '★', exclusiva: true, ok: () => false },
+  { id: 'cascavel11', titulo: 'Mercenários Cascavel 11', desc: 'Fez história na Cascavel 11', bonus: 0, grupo: 'associacao', icone: '★', exclusiva: true, ok: () => false },
 ]
 
 /** "12,5%": parte dos associados que tem a conquista. Menos de 0,1% (mas alguém tem) aparece como "<0,1%". */
