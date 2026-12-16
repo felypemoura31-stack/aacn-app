@@ -97,7 +97,7 @@ export const CONQUISTAS: DefConquista[] = [
     ok: (c) => c.timeAprovado,
   },
   // concedidas só pela diretoria (não há meta que o app confira); aparecem apenas para quem as tem
-  { id: 'maoamiga', titulo: 'Mão amiga', desc: 'Concedida pela diretoria', bonus: 30, grupo: 'associacao', icone: '★', exclusiva: true, ok: () => false },
+  { id: 'maoamiga', titulo: 'Mão amiga', desc: 'Ajudou na campanha da Vakinha', bonus: 30, grupo: 'associacao', icone: '★', exclusiva: true, ok: () => false },
   { id: 'cascavel11', titulo: 'Mercenários Cascavel 11', desc: 'Concedida pela diretoria', bonus: 0, grupo: 'associacao', icone: '★', exclusiva: true, ok: () => false },
 ]
 
