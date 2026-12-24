@@ -237,6 +237,45 @@ t('convidado: organizador sobe o contador de inscritos do jogo', 'ALLOW', 'o1', 
 t('convidado: organizador registra a acao no historico', 'ALLOW', 'o1', 'create', 'auditoria/r1', { acao: 'convidado', resumo: 'Inscreveu o convidado X no jogo "Jogo" (pagou R$ 10,00 em dinheiro)', porUid: 'o1', porNome: 'Org' }, null, org())
 t('convidado: organizador NAO registra outras acoes no historico', 'DENY', 'o1', 'create', 'auditoria/r1', { acao: 'jogo_excluido', resumo: 'x', porUid: 'o1', porNome: 'Org' }, null, org())
 
+// ===== convidado pelo link: sem conta, so o nome; o contador do jogo sobe 1 no mesmo lote
+const cid = 'convidado_link12345abc'
+const link = { gameId: 'g1', gameNome: 'Jogo', uid: cid, jogadorNome: 'Visitante da Silva', pagoCom: 'pendente', creditosDebitados: 0, status: 'ativa', convidado: true, termoVersao: '2026-10-v2' }
+const idLink = 'participations/g1_' + cid
+const depoisLink = { ...jogoV, inscritos: 4, convidadosLink: 1, ultimoConvidado: cid }
+const loteLink = (antes = jogoV, depois = depoisLink) => [mockGet('get', 'games/g1', antes), mockGet('getAfter', 'games/g1', depois)]
+const loteJogoLink = (p = link) => [mockBool('exists', idLink, false), mockBool('existsAfter', idLink, true), mockGet('getAfter', idLink, p)]
+t('link: sem conta, inscreve o convidado', 'ALLOW', null, 'create', idLink, link, null, loteLink())
+t('link: associado logado tambem pode inscrever um amigo', 'ALLOW', 'u1', 'create', idLink, link, null, [...dono(), ...loteLink()])
+t('link: lotado, entra na espera', 'ALLOW', null, 'create', idLink, { ...link, status: 'espera' }, null, loteLink(jogoLotado, { ...jogoLotado, espera: 1, convidadosLink: 1, ultimoConvidado: cid }))
+t('link: NAO ja presente', 'DENY', null, 'create', idLink, { ...link, status: 'presente' }, null, loteLink())
+t('link: NAO ja pago', 'DENY', null, 'create', idLink, { ...link, pagoCom: 'dinheiro' }, null, loteLink())
+t('link: NAO usa o uid de um associado', 'DENY', null, 'create', 'participations/g1_u2', { ...link, uid: 'u2' }, null, loteLink(jogoV, { ...depoisLink, ultimoConvidado: 'u2' }))
+t('link: NAO sem a marca de convidado', 'DENY', null, 'create', idLink, { ...link, convidado: false }, null, loteLink())
+t('link: NAO campo extra', 'DENY', null, 'create', idLink, { ...link, valorPago: 10 }, null, loteLink())
+t('link: NAO nome de uma letra', 'DENY', null, 'create', idLink, { ...link, jogadorNome: 'A' }, null, loteLink())
+t('link: NAO nome gigante', 'DENY', null, 'create', idLink, { ...link, jogadorNome: 'A'.repeat(81) }, null, loteLink())
+t('link: NAO com outro nome de jogo', 'DENY', null, 'create', idLink, { ...link, gameNome: 'Outro' }, null, loteLink())
+t('link: NAO sem subir o contador no mesmo lote', 'DENY', null, 'create', idLink, link, null, loteLink(jogoV, jogoV))
+ts('link (estrito): NAO sem a hora do servidor', 'DENY', null, 'create', idLink, link, null, loteLink())
+t('link: o contador do jogo sobe junto', 'ALLOW', null, 'update', 'games/g1', depoisLink, jogoV, loteJogoLink())
+t('link: o contador da espera sobe junto', 'ALLOW', null, 'update', 'games/g1', { ...jogoLotado, espera: 1, convidadosLink: 1, ultimoConvidado: cid }, jogoLotado, loteJogoLink({ ...link, status: 'espera' }))
+t('link: NAO passa das vagas', 'DENY', null, 'update', 'games/g1', { ...jogoLotado, inscritos: 6, convidadosLink: 1, ultimoConvidado: cid }, jogoLotado, loteJogoLink())
+t('link: NAO em jogo encerrado', 'DENY', null, 'update', 'games/g1', { ...depoisLink, status: 'encerrado' }, { ...jogoV, status: 'encerrado' }, loteJogoLink())
+t('link: NAO passa do maximo de convidados do jogo', 'DENY', null, 'update', 'games/g1', { ...depoisLink, convidadosLink: 41 }, { ...jogoV, convidadosLink: 40 }, loteJogoLink())
+t('link: NAO sobe o contador sem criar inscricao', 'DENY', null, 'update', 'games/g1', depoisLink, jogoV, [mockBool('exists', idLink, false), mockBool('existsAfter', idLink, false)])
+t('link: NAO reusa a inscricao que ja existe', 'DENY', null, 'update', 'games/g1', depoisLink, jogoV, [mockBool('exists', idLink, true), mockBool('existsAfter', idLink, true), mockGet('getAfter', idLink, link)])
+t('link: NAO muda o preco junto', 'DENY', null, 'update', 'games/g1', { ...depoisLink, valor: 1 }, jogoV, loteJogoLink())
+t('link: sem conta ve um jogo', 'ALLOW', null, 'get', 'games/g1', null, jogoV)
+t('link: sem conta NAO lista os jogos', 'DENY', null, 'list', 'games/g1', null, jogoV)
+t('link: sem conta le a chave Pix', 'ALLOW', null, 'get', 'config/pix', null, { chave: 'x' })
+t('link: sem conta NAO le outra configuracao', 'DENY', null, 'get', 'config/outra', null, { a: 1 })
+t('link: sem conta NAO le inscricoes', 'DENY', null, 'get', idLink, null, link)
+t('link: sem conta NAO apaga inscricao', 'DENY', null, 'delete', idLink, null, link, loteLink(depoisLink, jogoV))
+t('link: organizador tira convidado que nao pagou (a vaga volta)', 'ALLOW', 'o1', 'delete', idLink, null, link, loteSaiConv())
+t('link: organizador NAO tira sem devolver a vaga', 'DENY', 'o1', 'delete', idLink, null, link, [...org(), mockGet('get', 'games/g1', jogoV), mockGet('getAfter', 'games/g1', jogoV)])
+t('link: jogador NAO tira convidado', 'DENY', 'u1', 'delete', idLink, null, link, loteSaiConv(dono()))
+t('link: organizador faz o check-in do convidado em dinheiro', 'ALLOW', 'o1', 'update', idLink, { ...link, status: 'presente', pagoCom: 'dinheiro', checkInPor: 'o1', checkInPorNome: 'Org', valorPago: 10 }, link, org([mockGet('get', 'games/g1', jogoV)]))
+
 // ===== jogo cancelado
 const jogoCanc = { ...jogoV, status: 'cancelado', motivoCancelamento: 'Chuva forte' }
 const regCanc = { acao: 'jogo_cancelado', resumo: 'Cancelou o jogo "Jogo" de 12/10/2026 (motivo: chuva)', porUid: 'o1', porNome: 'Org' }

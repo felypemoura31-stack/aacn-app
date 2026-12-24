@@ -441,6 +441,8 @@ service cloud.firestore {
     // tesoureiro não troca a chave, para ninguém desviar os pagamentos).
     match /config/{docId} {
       allow read: if isSignedIn();
+      // o convidado sem conta precisa da chave para gerar o QR do jogo: só o documento do Pix, um de cada vez
+      allow get: if docId == 'pix';
       allow write: if isAdmin();
     }
 
@@ -670,11 +672,35 @@ service cloud.firestore {
           get(minhaPart()).data.status == 'espera';
       }
 
-      allow read: if isSignedIn();
+      // Quem não é associado se inscreve pelo link, sem conta: o contador sobe 1 junto com a inscrição de convidado criada no
+      // mesmo lote (apontada por ultimoConvidado). Há um máximo por jogo (igual a MAX_CONVIDADOS_LINK no app), para ninguém
+      // encher o banco.
+      function convidadoEntra() {
+        let cid = request.resource.data.get('ultimoConvidado', '');
+        let part = /databases/$(database)/documents/participations/$(gameId + '_' + cid);
+        return resource.data.status == 'aberto' &&
+          cid is string && cid.matches('^convidado_[A-Za-z0-9]{8,32}$') &&
+          !exists(part) && existsAfter(part) &&
+          request.resource.data.convidadosLink == resource.data.get('convidadosLink', 0) + 1 &&
+          request.resource.data.convidadosLink <= 40 &&
+          ((getAfter(part).data.status == 'ativa' &&
+              request.resource.data.diff(resource.data).affectedKeys().hasOnly(['inscritos', 'convidadosLink', 'ultimoConvidado']) &&
+              request.resource.data.inscritos == resource.data.get('inscritos', 0) + 1 &&
+              (resource.data.get('vagas', null) == null || request.resource.data.inscritos <= resource.data.vagas)) ||
+            (getAfter(part).data.status == 'espera' &&
+              request.resource.data.diff(resource.data).affectedKeys().hasOnly(['espera', 'convidadosLink', 'ultimoConvidado']) &&
+              request.resource.data.espera == resource.data.get('espera', 0) + 1 &&
+              resource.data.get('vagas', null) != null &&
+              resource.data.get('inscritos', 0) >= resource.data.vagas));
+      }
+
+      // um jogo por vez é público (a página do convidado); a lista de jogos, só para quem está logado
+      allow get: if true;
+      allow list: if isSignedIn();
       allow create: if podeGerirJogos() && jogoValido(request.resource.data);
       allow update: if (podeGerirJogos() && jogoValido(request.resource.data)) || (
         isSignedIn() && (entraNoJogo() || entraNaEspera() || saiDoJogo() || saiDaEspera())
-      );
+      ) || convidadoEntra();
       allow delete: if isFinanceiro();
     }
 
@@ -737,6 +763,23 @@ service cloud.firestore {
         request.resource.data.jogadorNome is string && request.resource.data.jogadorNome.size() >= 2 && request.resource.data.jogadorNome.size() <= 80 &&
         getAfter(/databases/$(database)/documents/games/$(request.resource.data.gameId)).data.get('inscritos', 0) ==
           get(/databases/$(database)/documents/games/$(request.resource.data.gameId)).data.get('inscritos', 0) + 1
+      ) || (
+        // Convidado pelo link (sem conta): só o nome e o aceite do termo, sem pagamento nem presença (a organização confirma no
+        // dia), e com o contador do jogo no mesmo lote (ver convidadoEntra em games).
+        request.resource.data.keys().hasOnly(['gameId', 'gameNome', 'uid', 'jogadorNome', 'pagoCom', 'creditosDebitados', 'status', 'criadoEm', 'convidado', 'termoVersao']) &&
+        request.resource.data.convidado == true &&
+        request.resource.data.uid is string && request.resource.data.uid.matches('^convidado_[A-Za-z0-9]{8,32}$') &&
+        pid == request.resource.data.gameId + '_' + request.resource.data.uid &&
+        request.resource.data.pagoCom == 'pendente' &&
+        request.resource.data.creditosDebitados == 0 &&
+        request.resource.data.status in ['ativa', 'espera'] &&
+        request.resource.data.get('criadoEm', null) == request.time &&
+        request.resource.data.jogadorNome is string && request.resource.data.jogadorNome.size() >= 2 && request.resource.data.jogadorNome.size() <= 80 &&
+        request.resource.data.termoVersao is string && request.resource.data.termoVersao.size() <= 20 &&
+        request.resource.data.gameNome == get(/databases/$(database)/documents/games/$(request.resource.data.gameId)).data.nome &&
+        getAfter(/databases/$(database)/documents/games/$(request.resource.data.gameId)).data.ultimoConvidado == request.resource.data.uid &&
+        getAfter(/databases/$(database)/documents/games/$(request.resource.data.gameId)).data.convidadosLink ==
+          get(/databases/$(database)/documents/games/$(request.resource.data.gameId)).data.get('convidadosLink', 0) + 1
       );
 
       // Admin/tesoureiro: qualquer ajuste. Organizador: o check-in (ativa -> presente),
@@ -777,6 +820,19 @@ service cloud.firestore {
         resource.data.get('checkInPor', '') == request.auth.uid &&
         getAfter(/databases/$(database)/documents/games/$(resource.data.gameId)).data.get('inscritos', 0) ==
           get(/databases/$(database)/documents/games/$(resource.data.gameId)).data.get('inscritos', 0) - 1
+      ) || (
+        // o organizador tira o convidado que se inscreveu pelo link e ainda não pagou (o contador desce no mesmo lote)
+        isOrganizador() &&
+        resource.data.get('convidado', false) == true &&
+        resource.data.pagoCom == 'pendente' &&
+        (
+          (resource.data.status == 'ativa' &&
+            getAfter(/databases/$(database)/documents/games/$(resource.data.gameId)).data.get('inscritos', 0) ==
+              get(/databases/$(database)/documents/games/$(resource.data.gameId)).data.get('inscritos', 0) - 1) ||
+          (resource.data.status == 'espera' &&
+            getAfter(/databases/$(database)/documents/games/$(resource.data.gameId)).data.get('espera', 0) ==
+              get(/databases/$(database)/documents/games/$(resource.data.gameId)).data.get('espera', 0) - 1)
+        )
       ) || (
         isSignedIn() &&
         resource.data.uid == request.auth.uid &&

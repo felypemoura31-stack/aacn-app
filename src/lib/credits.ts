@@ -12,6 +12,7 @@ import {
 } from 'firebase/firestore'
 import { db } from '../firebase'
 import { auditar } from './auditoria'
+import { VERSAO_TERMOS } from './termos'
 import type {
   Game,
   LedgerEntry,
@@ -233,7 +234,8 @@ export async function fazerCheckIn(
     checkInPorNome: autor.nome,
     ...(modo === 'dinheiro' ? { valorPago: game.valor } : {}),
   })
-  contar(batch, p.uid, { jogos: 1, noturnos: ehNoturno(game) ? 1 : 0, ultimoJogoId: game.id })
+  // o convidado não tem cadastro: não conta jogos nem conquistas
+  if (!p.convidado) contar(batch, p.uid, { jogos: 1, noturnos: ehNoturno(game) ? 1 : 0, ultimoJogoId: game.id })
   await batch.commit()
 }
 
@@ -317,11 +319,49 @@ export async function inscreverConvidado(game: Game, nome: string, autor: Autor)
   await batch.commit()
 }
 
-/** Desfaz o lançamento de um convidado (apaga a inscrição e devolve a vaga). O organizador só desfaz o que ele mesmo lançou. */
+/** Quantos convidados podem se inscrever pelo link em cada jogo (o mesmo número está nas regras do banco). */
+export const MAX_CONVIDADOS_LINK = 40
+
+/**
+ * Convidado se inscreve sozinho pelo link do jogo, sem conta: só o nome e o aceite do termo. Fica "inscrito" (ou na espera,
+ * se lotou), sem pagamento; a organização confirma o dinheiro no check-in.
+ */
+export async function inscreverPeloLink(game: Game, nome: string) {
+  const limpo = nome.trim().replace(/\s+/g, ' ').slice(0, 80)
+  if (limpo.length < 2) throw new Error('Informe o seu nome.')
+  const uid = `convidado_${novoId().slice(0, 12)}`
+  const lotado = game.vagas != null && (game.inscritos ?? 0) >= game.vagas
+  const status: 'ativa' | 'espera' = lotado ? 'espera' : 'ativa'
+  const batch = writeBatch(db)
+  batch.set(doc(db, 'participations', participationId(game.id, uid)), {
+    gameId: game.id,
+    gameNome: game.nome,
+    uid,
+    jogadorNome: limpo,
+    pagoCom: 'pendente',
+    creditosDebitados: 0,
+    status,
+    criadoEm: serverTimestamp(),
+    convidado: true,
+    termoVersao: VERSAO_TERMOS,
+  })
+  batch.update(doc(db, 'games', game.id), {
+    ...(lotado ? { espera: increment(1) } : { inscritos: increment(1) }),
+    convidadosLink: increment(1),
+    ultimoConvidado: uid,
+  })
+  await batch.commit()
+  return { uid, nome: limpo, status }
+}
+
+/**
+ * Tira um convidado do jogo (apaga a inscrição e devolve a vaga). O organizador desfaz os que ele mesmo lançou e os que
+ * se inscreveram pelo link e ainda não pagaram.
+ */
 export async function removerConvidado(p: Participation, autor: Autor) {
   const batch = writeBatch(db)
   batch.delete(doc(db, 'participations', p.id))
-  batch.update(doc(db, 'games', p.gameId), { inscritos: increment(-1) })
+  batch.update(doc(db, 'games', p.gameId), p.status === 'espera' ? { espera: increment(-1) } : { inscritos: increment(-1) })
   auditar(batch, { acao: 'convidado', resumo: `Retirou o convidado ${p.jogadorNome} do jogo "${p.gameNome}"`, autor })
   await batch.commit()
 }

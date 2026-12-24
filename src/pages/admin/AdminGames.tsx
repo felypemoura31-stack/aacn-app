@@ -22,6 +22,7 @@ import {
   promoverDaEspera,
   reais,
 } from '../../lib/credits'
+import { BotaoPixDoJogo } from '../../components/QrPixDoJogo'
 import { baixarCsv } from '../../lib/csv'
 import { ehFinanceiro } from '../../lib/roles'
 import { linkEnviarWhatsapp, montarListaWhatsapp, ordemDeInscricao } from '../../lib/listaPresenca'
@@ -433,12 +434,13 @@ export function AdminGames() {
               {expandido && (
                 <div className="mt-4 space-y-2 border-t border-line pt-3">
                   {lista.map((p) => (
-                    <div key={p.id} className="flex items-center justify-between text-sm text-mute">
+                    <div key={p.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm text-mute">
                       <span className="text-ink">
                         {p.jogadorNome}
                         {p.convidado && <span className="ml-2 rounded-full border border-line px-1.5 py-0.5 text-[10px] font-semibold text-mute">convidado</span>}
                       </span>
-                      <span className="flex items-center gap-3">
+                      <span className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
+                        {p.status === 'ativa' && !cancelado && <BotaoPixDoJogo game={g} nome={p.jogadorNome} uid={p.uid} />}
                         {p.status === 'ativa'
                           ? 'aguardando check-in'
                           : p.pagoCom === 'creditos'
@@ -461,6 +463,7 @@ export function AdminGames() {
                         <div key={p.id} className="flex items-center justify-between text-sm text-mute">
                           <span className="text-ink">
                             {i + 1}. {p.jogadorNome}
+                            {p.convidado && <span className="ml-2 rounded-full border border-line px-1.5 py-0.5 text-[10px] font-semibold text-mute">convidado</span>}
                           </span>
                           <span className="flex items-center gap-3">
                             <button onClick={() => promover(p)} className="text-xs text-accent-hi hover:underline">

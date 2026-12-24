@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { crc16, gerarPixCopiaECola, normalizarChavePix, novoTxid } from './pix'
+import { crc16, gerarPixCopiaECola, normalizarChavePix, novoTxid, txidDoJogo } from './pix'
 
 /** Lê um BR Code (campos "id + tamanho + valor") e confere que os tamanhos fecham certo do começo ao fim. */
 function campos(payload: string) {
@@ -60,5 +60,17 @@ describe('Pix copia e cola', () => {
   it('o identificador da cobrança tem só letras e números e até 25 caracteres', () => {
     const id = novoTxid('uid-com_símbolos-123456789012345')
     expect(id).toMatch(/^[A-Z0-9]{1,25}$/)
+  })
+})
+
+describe('Pix do jogo', () => {
+  it('o código é sempre o mesmo para a pessoa no jogo, só com letras e números, até 25', () => {
+    const t = txidDoJogo('aB3-jogo_1234567890', 'convidado_9f8e7d6c5b4a')
+    expect(t).toBe(txidDoJogo('aB3-jogo_1234567890', 'convidado_9f8e7d6c5b4a'))
+    expect(t).toMatch(/^JOGO9F8E7D6C5B[A-Z0-9]{1,11}$/)
+    expect(t.length).toBeLessThanOrEqual(25)
+  })
+  it('leva o valor do jogo, não o da mensalidade', () => {
+    expect(campos(gerarPixCopiaECola({ ...cfg, valor: 25 }, txidDoJogo('g1', 'u1')))['54']).toBe('25.00')
   })
 })

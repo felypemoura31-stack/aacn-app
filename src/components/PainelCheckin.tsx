@@ -4,6 +4,7 @@ import { db } from '../firebase'
 import { useAuth } from '../contexts/AuthContext'
 import { Link } from 'react-router-dom'
 import { LeitorQr } from './LeitorQr'
+import { BotaoPixDoJogo } from './QrPixDoJogo'
 import { ehFinanceiro } from '../lib/roles'
 import {
   adminAdicionarParticipante,
@@ -15,7 +16,7 @@ import {
   reais,
   removerConvidado,
 } from '../lib/credits'
-import { ordemDeInscricao } from '../lib/listaPresenca'
+import { linkDoConvidado, linkEnviarWhatsapp, ordemDeInscricao } from '../lib/listaPresenca'
 import { lerCartaoPublico } from '../lib/publicCard'
 import { construirRanking } from '../lib/ranking'
 import { STATUS_COLORS, STATUS_LABELS, formatarData, statusEfetivo } from '../lib/status'
@@ -210,8 +211,9 @@ export function PainelCheckin({ compacto = false }: { compacto?: boolean }) {
     if (!game || !staff || cancelado) return
     const nome = convidadoNome.trim().replace(/\s+/g, ' ')
     if (nome.length < 2) return setAviso({ tipo: 'erro', texto: 'Informe o nome do convidado.' })
-    const repetido = lista.some((p) => p.convidado && p.jogadorNome.toLowerCase() === nome.toLowerCase())
-    if (repetido && !window.confirm(`Já existe um convidado chamado "${nome}" neste jogo. Inscrever outro mesmo assim?`)) return
+    const repetido = lista.find((p) => p.convidado && p.jogadorNome.toLowerCase() === nome.toLowerCase())
+    const jaTem = repetido?.status === 'ativa' ? `"${nome}" já se inscreveu e está aguardando pagamento (use "Recebi" na lista).` : `Já existe um convidado chamado "${nome}" neste jogo.`
+    if (repetido && !window.confirm(`${jaTem} Inscrever outro mesmo assim?`)) return
     setEnviando(true)
     setAviso(null)
     try {
@@ -226,8 +228,25 @@ export function PainelCheckin({ compacto = false }: { compacto?: boolean }) {
     }
   }
 
+  /** Convidado que se inscreveu pelo link: não tem carteirinha para ler, confirma-se direto na lista. */
+  async function confirmarConvidado(p: Participation) {
+    if (!game || !staff || cancelado) return
+    if (!window.confirm(`Confirmar que recebeu ${reais(game.valor)} de ${p.jogadorNome} (Pix ou dinheiro)? A presença fica registrada.`)) return
+    setEnviando(true)
+    setAviso(null)
+    try {
+      await fazerCheckIn(game, p, 'dinheiro', { uid: staff.uid, nome: staff.nomeCompleto })
+      setAviso({ tipo: 'ok', texto: `Presença de ${p.jogadorNome} confirmada (pagou ${reais(game.valor)}).` })
+    } catch {
+      setAviso({ tipo: 'erro', texto: 'Não foi possível confirmar. Tente de novo.' })
+    } finally {
+      setEnviando(false)
+    }
+  }
+
   async function retirarConvidado(p: Participation) {
-    if (!staff || !window.confirm(`Retirar o convidado ${p.jogadorNome} deste jogo? A vaga volta e o valor sai do caixa.`)) return
+    const pago = p.status === 'presente' ? ' e o valor sai do caixa' : ''
+    if (!staff || !window.confirm(`Retirar o convidado ${p.jogadorNome} deste jogo? A vaga volta${pago}.`)) return
     setEnviando(true)
     setAviso(null)
     try {
@@ -354,6 +373,16 @@ export function PainelCheckin({ compacto = false }: { compacto?: boolean }) {
               </button>
             </form>
           )}
+          {game.status === 'aberto' && (
+            <a
+              href={linkEnviarWhatsapp(`Inscreva-se como convidado no ${game.nome}, sem cadastro: ${linkDoConvidado(game)}`)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 block text-center text-xs font-semibold text-accent-hi underline"
+            >
+              Enviar o link para o convidado se inscrever
+            </a>
+          )}
         </div>
       )}
 
@@ -436,6 +465,7 @@ export function PainelCheckin({ compacto = false }: { compacto?: boolean }) {
                 <button disabled={enviando} onClick={() => confirmar('dinheiro')} className="btn-ghost w-full">
                   Recebi {reais(game.valor)} em dinheiro e confirmar presença
                 </button>
+                <BotaoPixDoJogo game={game} nome={alvo.cartao.nomeCompleto} uid={alvo.uid} rotulo={`Mostrar QR Pix de ${reais(game.valor)}`} className="btn-ghost w-full" />
               </div>
             )}
           </div>
@@ -450,7 +480,7 @@ export function PainelCheckin({ compacto = false }: { compacto?: boolean }) {
       <div className="space-y-1">
         {lista.length === 0 && <p className="text-sm text-mute/70">Ninguém inscrito neste jogo.</p>}
         {lista.map((p) => (
-          <div key={p.id} className="flex items-center justify-between rounded-sm border border-line bg-surface2 px-3 py-2 text-sm">
+          <div key={p.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-sm border border-line bg-surface2 px-3 py-2 text-sm">
             <span className="text-ink">
               {p.jogadorNome}
               {p.convidado && <span className="ml-2 rounded-full border border-line px-1.5 py-0.5 text-[10px] font-semibold text-mute">convidado</span>}
@@ -467,9 +497,23 @@ export function PainelCheckin({ compacto = false }: { compacto?: boolean }) {
               </span>
             ) : (
               !cancelado && (
-                <button onClick={() => processar(p.uid)} className="text-xs text-accent-hi hover:underline">
-                  Fazer check-in
-                </button>
+                <span className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1">
+                  <BotaoPixDoJogo game={game!} nome={p.jogadorNome} uid={p.uid} />
+                  {p.convidado ? (
+                    <>
+                      <button type="button" disabled={enviando} onClick={() => confirmarConvidado(p)} className="text-xs font-semibold text-ok hover:underline">
+                        Recebi {reais(game!.valor)}
+                      </button>
+                      <button type="button" disabled={enviando} onClick={() => retirarConvidado(p)} className="text-xs text-mute hover:text-danger hover:underline">
+                        retirar
+                      </button>
+                    </>
+                  ) : (
+                    <button onClick={() => processar(p.uid)} className="text-xs text-accent-hi hover:underline">
+                      Fazer check-in
+                    </button>
+                  )}
+                </span>
               )
             )}
           </div>

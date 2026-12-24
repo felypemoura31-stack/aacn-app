@@ -85,6 +85,12 @@ export function gerarPixCopiaECola(cfg: PixConfig, txid: string) {
   return semCrc + crc16(semCrc)
 }
 
+/** Código que identifica no extrato o Pix de um jogo: sempre o mesmo para a mesma pessoa no mesmo jogo. */
+export function txidDoJogo(gameId: string, uid: string) {
+  const u = uid.replace(/^convidado_/, '').replace(/[^A-Za-z0-9]/g, '').slice(0, 10)
+  return ('JOGO' + u + gameId.replace(/[^A-Za-z0-9]/g, '')).toUpperCase().slice(0, 25)
+}
+
 export function novoTxid(uid: string) {
   const u = uid.replace(/[^A-Za-z0-9]/g, '').slice(0, 10)
   return ('AACN' + u + Date.now().toString(36)).toUpperCase().slice(0, 25)

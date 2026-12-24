@@ -21,7 +21,7 @@ function PopupConquista({ conquista: c, porcentagem, fechar }: { conquista: DefC
       onClose={fechar}
       onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
       aria-labelledby="popup-conquista"
-      className="popup-conquista panel fixed m-auto w-[min(20rem,calc(100%-2rem))] text-ink backdrop:bg-black/80"
+      className="popup panel fixed m-auto w-[min(20rem,calc(100%-2rem))] text-ink backdrop:bg-black/80"
     >
       <div className="px-6 pb-6 pt-8 text-center">
         <div className="insignia" style={{ '--cor': cor } as CSSProperties} aria-hidden="true" dangerouslySetInnerHTML={{ __html: insigniaAnimada(svg) }} />

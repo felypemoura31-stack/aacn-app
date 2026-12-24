@@ -19,6 +19,7 @@ import { ForgotPassword } from './pages/ForgotPassword'
 import { OfflineBanner } from './components/OfflineBanner'
 import { TeamProfile } from './pages/TeamProfile'
 import { Validar } from './pages/Validar'
+import { Convidado } from './pages/Convidado'
 import { ConquistasProvider } from './contexts/ConquistasContext'
 import { PedidosProvider } from './contexts/PedidosContext'
 import { AvisosProvider } from './contexts/AvisosContext'
@@ -48,7 +49,7 @@ const AdminPesos = lazy(() => import('./pages/admin/AdminPesos').then((m) => ({ 
 const AdminConquistas = lazy(() => import('./pages/admin/AdminConquistas').then((m) => ({ default: m.AdminConquistas })))
 
 /** Páginas que continuam abertas mesmo quando o cadastro de quem está logado foi excluído. */
-const PUBLICAS = ['/validar', '/verificar/', '/termos']
+const PUBLICAS = ['/validar', '/verificar/', '/termos', '/convidado/']
 
 function GuardaCadastro({ children }: { children: React.ReactNode }) {
   const { cadastroExcluido } = useAuth()
@@ -84,6 +85,7 @@ function App() {
         <Route path="/termos" element={<Terms />} />
         <Route path="/verificar/:uid" element={<Verify />} />
         <Route path="/validar" element={<Validar />} />
+        <Route path="/convidado/:gameId" element={<Convidado />} />
 
         <Route
           path="/"

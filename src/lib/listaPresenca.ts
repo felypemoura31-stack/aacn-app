@@ -7,6 +7,11 @@ export function linkDoJogo(game: Pick<Game, 'id'>, origem: string = window.locat
   return `${origem}/jogos?jogo=${encodeURIComponent(game.id)}`
 }
 
+/** Endereço em que quem não é associado se inscreve no jogo, sem criar conta. */
+export function linkDoConvidado(game: Pick<Game, 'id'>, origem: string = window.location.origin) {
+  return `${origem}/convidado/${encodeURIComponent(game.id)}`
+}
+
 /**
  * Ordem em que as pessoas se inscreveram (quem entrou primeiro vem primeiro). Inscrição que acabou de ser gravada e ainda
  * não tem a hora do servidor vai para o fim, que é onde ela está; empate desempata pelo nome.
@@ -47,6 +52,7 @@ export function montarListaWhatsapp(
     espera.forEach((p, i) => linhas.push(`${i + 1}-${nome(p)}`))
   }
   linhas.push('', 'Se inscreva pelo link:', linkDoJogo(game))
+  if (game.status === 'aberto') linhas.push('', 'Convidado (não é associado)? Inscreva-se sem cadastro:', linkDoConvidado(game))
   return linhas.join('\n')
 }
 

@@ -8,6 +8,8 @@ import { useWallet } from '../lib/useWallet'
 import { ExtratoCreditos } from '../components/ExtratoCreditos'
 import { AdicionarAoCalendario } from '../components/AdicionarAoCalendario'
 import { BotaoListaWhatsapp } from '../components/BotaoListaWhatsapp'
+import { BotaoPixDoJogo } from '../components/QrPixDoJogo'
+import { linkDoConvidado, linkEnviarWhatsapp } from '../lib/listaPresenca'
 import { ListaDeInscritos } from '../components/ListaDeInscritos'
 import { TimesSorteadosDoJogo, type SorteioPublicado } from '../components/TimesSorteadosDoJogo'
 import type { Game, Participation } from '../types'
@@ -161,6 +163,16 @@ export function Games() {
                   )}
                   {g.data >= hojeIso && !cancelado && <AdicionarAoCalendario jogo={g} />}
                   {!cancelado && <ListaDeInscritos jogo={g} meuUid={player.uid} />}
+                  {g.status === 'aberto' && g.data >= hojeIso && (
+                    <a
+                      href={linkEnviarWhatsapp(`Bora jogar? ${g.nome}, dia ${g.data.split('-').reverse().join('/')}. Inscreva-se como convidado, sem cadastro: ${linkDoConvidado(g)}`)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-2 block text-xs font-semibold text-accent-hi underline"
+                    >
+                      Convidar alguém que não é associado
+                    </a>
+                  )}
                   {sorteios[g.id] && !cancelado && <TimesSorteadosDoJogo sorteio={sorteios[g.id]} meuUid={player.uid} />}
                 </div>
 
@@ -184,11 +196,16 @@ export function Games() {
                   {!cancelado && p?.status === 'ativa' && (
                     <>
                       <span className="rounded-full border border-accent-hi/40 bg-accent/15 px-3 py-1 text-xs font-semibold text-accent-hi">Inscrito</span>
-                      <p className="mt-1 max-w-[16rem] text-[11px] text-mute">
+                      <p className="ml-auto mt-1 max-w-[10rem] text-[11px] text-mute sm:max-w-[16rem]">
                         {faltam > 0
-                          ? `Seu saldo não cobre o jogo (faltam ${formatarCreditos(faltam)}). Pague ${reais(g.valor)} no local.`
+                          ? `Seu saldo não cobre o jogo (faltam ${formatarCreditos(faltam)}). Pague ${reais(g.valor)} por Pix ou no local.`
                           : `${formatarCreditos(g.custoCreditos)} créditos serão debitados no dia.`}
                       </p>
+                      {faltam > 0 && (
+                        <div>
+                          <BotaoPixDoJogo game={g} nome={player.nomeCompleto} uid={player.uid} rotulo={`Pagar ${reais(g.valor)} com Pix`} comprovante />
+                        </div>
+                      )}
                       <button disabled={busyId === g.id} onClick={() => agir(g, () => cancelarMinhaInscricao(p))} className="mt-1 text-[11px] text-danger hover:underline">
                         Cancelar inscrição
                       </button>

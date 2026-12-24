@@ -162,6 +162,7 @@ export interface Game {
   inscritos?: number // inscrições ativas + presentes
   espera?: number // lista de espera
   motivoCancelamento?: string | null // só quando status = 'cancelado'
+  convidadosLink?: number // quantos convidados já se inscreveram pelo link
 }
 
 export type PagoCom = 'creditos' | 'dinheiro' | 'pendente'
