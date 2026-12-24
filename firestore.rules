@@ -441,8 +441,6 @@ service cloud.firestore {
     // tesoureiro não troca a chave, para ninguém desviar os pagamentos).
     match /config/{docId} {
       allow read: if isSignedIn();
-      // o convidado sem conta precisa da chave para gerar o QR do jogo: só o documento do Pix, um de cada vez
-      allow get: if docId == 'pix';
       allow write: if isAdmin();
     }
 

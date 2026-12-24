@@ -267,7 +267,7 @@ t('link: NAO reusa a inscricao que ja existe', 'DENY', null, 'update', 'games/g1
 t('link: NAO muda o preco junto', 'DENY', null, 'update', 'games/g1', { ...depoisLink, valor: 1 }, jogoV, loteJogoLink())
 t('link: sem conta ve um jogo', 'ALLOW', null, 'get', 'games/g1', null, jogoV)
 t('link: sem conta NAO lista os jogos', 'DENY', null, 'list', 'games/g1', null, jogoV)
-t('link: sem conta le a chave Pix', 'ALLOW', null, 'get', 'config/pix', null, { chave: 'x' })
+t('link: sem conta NAO le a chave Pix', 'DENY', null, 'get', 'config/pix', null, { chave: 'x' })
 t('link: sem conta NAO le outra configuracao', 'DENY', null, 'get', 'config/outra', null, { a: 1 })
 t('link: sem conta NAO le inscricoes', 'DENY', null, 'get', idLink, null, link)
 t('link: sem conta NAO apaga inscricao', 'DENY', null, 'delete', idLink, null, link, loteLink(depoisLink, jogoV))

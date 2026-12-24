@@ -17,7 +17,7 @@ interface Props {
 }
 
 /** QR Code Pix com o valor do jogo. O app não confirma o pagamento sozinho: a organização confirma no check-in. */
-export function QrPixDoJogo({ game, nome, uid, comprovante = false }: Props) {
+function QrPixDoJogo({ game, nome, uid, comprovante = false }: Props) {
   const [cfg, setCfg] = useState<PixConfig | null | undefined>(undefined)
   const [copiado, setCopiado] = useState(false)
 

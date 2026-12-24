@@ -2,13 +2,12 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { doc, onSnapshot } from 'firebase/firestore'
 import { db } from '../firebase'
-import { QrPixDoJogo } from '../components/QrPixDoJogo'
 import { MAX_CONVIDADOS_LINK, inscreverPeloLink, reais } from '../lib/credits'
 import type { Game } from '../types'
 
 type Feita = Awaited<ReturnType<typeof inscreverPeloLink>>
 
-// guardada no aparelho para a pessoa reabrir o link e achar o QR de novo (sem conta, não dá para ler do banco)
+// guardada no aparelho para a pessoa reabrir o link e ver que já está inscrita (sem conta, não dá para ler do banco)
 const chave = (gameId: string) => `aacn-convidado-${gameId}`
 function lerGuardada(gameId: string): Feita | null {
   try {
@@ -104,13 +103,12 @@ export function Convidado() {
             <p className="text-sm text-ink">{feita.nome}</p>
           </div>
           {feita.status === 'espera' ? (
-            <p className="text-center text-sm text-mute">As vagas acabaram. O app não guarda seu contato: combine com quem convidou você para saber se abriu uma vaga. Não pague antes disso.</p>
+            <p className="text-center text-sm text-mute">As vagas acabaram. O app não guarda seu contato: combine com quem convidou você para saber se abriu uma vaga.</p>
           ) : (
             game.valor > 0 && (
-              <>
-                <p className="text-center text-sm text-mute">Pague agora por Pix ou em dinheiro no dia. A organização confirma na chegada.</p>
-                <QrPixDoJogo game={game} nome={feita.nome} uid={feita.uid} comprovante />
-              </>
+              <p className="text-center text-sm text-mute">
+                Você não paga nada agora. O valor de {reais(game.valor)} é pago no dia do jogo, no check-in, por Pix ou em dinheiro.
+              </p>
             )
           )}
           <button
@@ -129,7 +127,7 @@ export function Convidado() {
         <p className="panel mt-6 p-4 text-center text-sm text-warn">O limite de convidados pelo link foi atingido. Fale com quem convidou você.</p>
       ) : (
         <form onSubmit={inscrever} className="panel mt-6 space-y-4 p-4">
-          <p className="text-sm text-mute">Inscrição de convidado, sem cadastro. Seu nome aparece na lista de inscritos do jogo.</p>
+          <p className="text-sm text-mute">Inscrição de convidado, sem cadastro. O pagamento é no dia do jogo, no check-in. Seu nome aparece na lista de inscritos.</p>
           <label className="block text-sm text-mute">
             Nome e sobrenome
             <input required minLength={2} maxLength={80} autoComplete="name" value={nome} onChange={(e) => setNome(e.target.value)} className="input mt-1" />

@@ -572,11 +572,12 @@ Disponível em **Gestão → Check-in por QR** para admin, tesoureiro e organiza
      feito com quem joga por convite. O convidado que se inscreve pelo link marca o aceite do termo na própria página.
 6. **Convidado se inscreve sozinho, sem cadastro:** cada jogo aberto tem o link `/convidado/<jogo>`. Ele sai na **lista do WhatsApp**, no
    botão **"Enviar o link para o convidado se inscrever"** (check-in) e em **"Convidar alguém que não é associado"** (aba Jogos). A pessoa
-   informa o nome, aceita o termo de responsabilidade e recebe o **QR Code Pix no valor do jogo** (ou paga em dinheiro no dia).
-   - Ela entra como **inscrita** (ou na lista de espera, se lotou), sem pagamento. No campo, a organização toca em **"Recebi R$ X"** na
-     lista do check-in, o que confirma a presença e lança no caixa; **"retirar"** tira quem não apareceu. Convidado **na lista de espera** é
+   informa o nome e aceita o termo de responsabilidade. **Não paga na inscrição:** a página avisa que o pagamento é no dia, no check-in, para
+   não haver reembolso se o jogo for cancelado.
+   - Ela entra como **inscrita** (ou na lista de espera, se lotou). No campo, a organização mostra o **"QR Pix"** (ou recebe em dinheiro) e toca
+     em **"Recebi R$ X"** na lista do check-in, o que confirma a presença e lança no caixa; **"retirar"** tira quem não apareceu. Convidado **na lista de espera** é
      chamado (ou retirado) por admin/tesoureiro em Gestão → Jogos, e precisa ser avisado por quem o convidou.
-   - **Sem conta nem telefone:** fica só o nome. O aparelho lembra a inscrição para reabrir o QR; em outro aparelho não dá para consultar.
+   - **Sem conta nem telefone:** fica só o nome. O aparelho lembra que a pessoa já se inscreveu; em outro aparelho não dá para consultar.
    - **Contra abuso:** as regras só deixam criar inscrição pendente, em jogo aberto, junto com o contador, com no máximo **40 convidados
      pelo link por jogo** (retirar um não libera a cota). Não há CAPTCHA: se alguém encher a lista com nomes falsos, retire-os pelo
      check-in; o Firebase App Check é o próximo passo se isso acontecer.
@@ -586,9 +587,6 @@ Disponível em **Gestão → Check-in por QR** para admin, tesoureiro e organiza
 Quem vai pagar em dinheiro tem o QR Code (e o copia e cola) com o **valor do jogo**: o associado sem saldo suficiente no próprio card da aba
 Jogos; a organização, no botão **"QR Pix"** das listas de inscritos (check-in e Gestão → Jogos), para mostrar na tela. Usa a chave
 configurada em **Mensalidade por Pix**. O app **não confirma o Pix sozinho**: a organização confere o comprovante e confirma no check-in.
-
-> Para o convidado sem conta gerar o QR, o documento `config/pix` (chave, nome, cidade, WhatsApp do comprovante) é **legível sem login**.
-> Se a chave for um CPF ou telefone pessoal, prefira uma chave aleatória ou o e-mail da associação.
 
 O QR da carteirinha é público (é o mesmo link de verificação dos parceiros). Por isso o app
 mostra a foto e o nome para conferência visual antes de cobrar. A câmera exige HTTPS (o site
