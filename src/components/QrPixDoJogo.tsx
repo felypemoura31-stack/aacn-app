@@ -4,20 +4,17 @@ import QRCode from 'react-qr-code'
 import { db } from '../firebase'
 import { reais } from '../lib/credits'
 import { gerarPixCopiaECola, txidDoJogo } from '../lib/pix'
-import { linkWhatsapp } from '../lib/whatsapp'
 import type { Game, PixConfig } from '../types'
 
 interface Props {
-  game: Pick<Game, 'id' | 'nome' | 'data' | 'valor'>
-  /** Quem vai pagar (entra no código do Pix e no texto do comprovante). */
+  game: Pick<Game, 'id' | 'nome' | 'valor'>
+  /** Quem vai pagar. */
   nome: string
   uid: string
-  /** Mostra o botão para quem paga mandar o comprovante ao tesoureiro. */
-  comprovante?: boolean
 }
 
 /** QR Code Pix com o valor do jogo. O app não confirma o pagamento sozinho: a organização confirma no check-in. */
-function QrPixDoJogo({ game, nome, uid, comprovante = false }: Props) {
+function QrPixDoJogo({ game, uid }: Props) {
   const [cfg, setCfg] = useState<PixConfig | null | undefined>(undefined)
   const [copiado, setCopiado] = useState(false)
 
@@ -35,10 +32,6 @@ function QrPixDoJogo({ game, nome, uid, comprovante = false }: Props) {
   if (!cfg?.chave) return <p className="text-center text-sm text-mute">O Pix ainda não está disponível. Pague {reais(game.valor)} em dinheiro.</p>
 
   const payload = gerarPixCopiaECola({ ...cfg, valor: game.valor }, txidDoJogo(game.id, uid))
-  const linkComprovante =
-    comprovante && cfg.whatsapp
-      ? linkWhatsapp(cfg.whatsapp, `Olá! Sou ${nome} e paguei o jogo "${game.nome}" de ${game.data.split('-').reverse().join('/')} (${reais(game.valor)}). Segue o comprovante:`)
-      : null
 
   async function copiar() {
     await navigator.clipboard.writeText(payload)
@@ -57,16 +50,11 @@ function QrPixDoJogo({ game, nome, uid, comprovante = false }: Props) {
       <button type="button" onClick={copiar} className="btn-primary w-full">
         {copiado ? 'Copiado!' : 'Copiar Pix copia e cola'}
       </button>
-      {linkComprovante && (
-        <a href={linkComprovante} target="_blank" rel="noopener noreferrer" className="btn-ghost block w-full text-center">
-          Enviar comprovante no WhatsApp
-        </a>
-      )}
     </div>
   )
 }
 
-/** Botão que abre o QR do jogo num pop-up (para quem paga ler na hora, ou a organização mostrar na tela). */
+/** Botão que abre o QR do jogo num pop-up (a organização mostra na tela, no check-in). */
 export function BotaoPixDoJogo({ rotulo = 'QR Pix', className, ...qr }: Props & { rotulo?: string; className?: string }) {
   const [aberto, setAberto] = useState(false)
   if (!(qr.game.valor > 0)) return null

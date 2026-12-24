@@ -171,7 +171,7 @@ para receber o aviso de pagamento.
 - **Inscrição e cobrança em dois momentos.** O jogador se inscreve em **Jogos** sem pagar nada
   (e pode cancelar enquanto não houver check-in). O débito só acontece **no dia do jogo**,
   quando a organização lê o QR da carteirinha dele (veja "Check-in por QR" abaixo). Se o saldo
-  não cobre o jogo, o app avisa quanto falta e que dá para pagar em dinheiro no local.
+  não cobre o jogo, o app avisa quanto falta e que o valor é pago no dia, no check-in, por Pix ou em dinheiro.
 - Admin/tesoureiro também podem inscrever alguém na hora (já com check-in) em **Gerenciar
   jogos → Inscritos**, e cancelar inscrições; ao cancelar uma presença paga com créditos, eles
   voltam (estorno) e a inscrição fica no histórico como "cancelada" (o jogador não consegue se
@@ -584,9 +584,9 @@ Disponível em **Gestão → Check-in por QR** para admin, tesoureiro e organiza
 
 ### QR Pix do jogo
 
-Quem vai pagar em dinheiro tem o QR Code (e o copia e cola) com o **valor do jogo**: o associado sem saldo suficiente no próprio card da aba
-Jogos; a organização, no botão **"QR Pix"** das listas de inscritos (check-in e Gestão → Jogos), para mostrar na tela. Usa a chave
-configurada em **Mensalidade por Pix**. O app **não confirma o Pix sozinho**: a organização confere o comprovante e confirma no check-in.
+**Ninguém paga antes do dia do jogo**, nem associado nem convidado: se o jogo for cancelado, não há reembolso a fazer. No check-in, a organização
+toca em **"QR Pix"** ao lado do nome (também em Gestão → Jogos) e mostra na tela o QR Code com o **valor do jogo**. Usa a chave configurada em
+**Mensalidade por Pix**. O app **não confirma o Pix sozinho**: a organização confere o comprovante e confirma no check-in.
 
 O QR da carteirinha é público (é o mesmo link de verificação dos parceiros). Por isso o app
 mostra a foto e o nome para conferência visual antes de cobrar. A câmera exige HTTPS (o site
