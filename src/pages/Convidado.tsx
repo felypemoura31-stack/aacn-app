@@ -104,7 +104,7 @@ export function Convidado() {
             <p className="text-sm text-ink">{feita.nome}</p>
           </div>
           {feita.status === 'espera' ? (
-            <p className="text-center text-sm text-mute">As vagas acabaram. A organização chama você se abrir uma; não pague antes disso.</p>
+            <p className="text-center text-sm text-mute">As vagas acabaram. O app não guarda seu contato: combine com quem convidou você para saber se abriu uma vaga. Não pague antes disso.</p>
           ) : (
             game.valor > 0 && (
               <>

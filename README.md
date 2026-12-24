@@ -574,7 +574,8 @@ Disponível em **Gestão → Check-in por QR** para admin, tesoureiro e organiza
    botão **"Enviar o link para o convidado se inscrever"** (check-in) e em **"Convidar alguém que não é associado"** (aba Jogos). A pessoa
    informa o nome, aceita o termo de responsabilidade e recebe o **QR Code Pix no valor do jogo** (ou paga em dinheiro no dia).
    - Ela entra como **inscrita** (ou na lista de espera, se lotou), sem pagamento. No campo, a organização toca em **"Recebi R$ X"** na
-     lista do check-in, o que confirma a presença e lança no caixa; **"retirar"** tira quem não apareceu.
+     lista do check-in, o que confirma a presença e lança no caixa; **"retirar"** tira quem não apareceu. Convidado **na lista de espera** é
+     chamado (ou retirado) por admin/tesoureiro em Gestão → Jogos, e precisa ser avisado por quem o convidou.
    - **Sem conta nem telefone:** fica só o nome. O aparelho lembra a inscrição para reabrir o QR; em outro aparelho não dá para consultar.
    - **Contra abuso:** as regras só deixam criar inscrição pendente, em jogo aberto, junto com o contador, com no máximo **40 convidados
      pelo link por jogo** (retirar um não libera a cota). Não há CAPTCHA: se alguém encher a lista com nomes falsos, retire-os pelo
