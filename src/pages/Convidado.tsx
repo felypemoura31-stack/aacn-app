@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { doc, onSnapshot } from 'firebase/firestore'
 import { db } from '../firebase'
 import { MAX_CONVIDADOS_LINK, inscreverPeloLink, reais } from '../lib/credits'
@@ -17,9 +17,8 @@ function lerGuardada(gameId: string): Feita | null {
   }
 }
 
-/** Inscrição de quem não é associado, sem criar conta: abre pelo link de um jogo. */
-export function Convidado() {
-  const { gameId = '' } = useParams()
+/** O link do jogo aberto por quem não está logado: o associado entra na conta; quem não é se inscreve como convidado. */
+export function Convidado({ gameId }: { gameId: string }) {
   const [game, setGame] = useState<Game | null | undefined>(undefined)
   const [feita, setFeita] = useState<Feita | null>(() => lerGuardada(gameId))
   const [nome, setNome] = useState('')
@@ -58,7 +57,25 @@ export function Convidado() {
   }
 
   if (game === undefined) return <p className="px-4 py-8 text-center text-sm text-mute">Carregando...</p>
-  if (game === null) return <p className="px-4 py-8 text-center text-sm text-mute">Não encontrei este jogo. Peça o link de novo a quem convidou você.</p>
+
+  const entrar = (
+    <div className="panel mt-6 space-y-3 p-4 text-center">
+      <p className="text-sm text-mute">
+        <b className="text-ink">É associado da AACN?</b> Entre para se inscrever pela sua conta e usar seus créditos.
+      </p>
+      <Link to="/login" state={{ from: `/jogos?jogo=${encodeURIComponent(gameId)}` }} className="btn-ghost block w-full">
+        Entrar na minha conta
+      </Link>
+    </div>
+  )
+
+  if (game === null)
+    return (
+      <div className="mx-auto max-w-sm px-4 py-8">
+        <p className="text-center text-sm text-mute">Não encontrei este jogo. Peça o link de novo a quem enviou para você.</p>
+        {entrar}
+      </div>
+    )
 
   const h = new Date()
   const hojeIso = `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}-${String(h.getDate()).padStart(2, '0')}`
@@ -94,6 +111,8 @@ export function Convidado() {
       )}
       {game.descricao && <p className="mt-3 whitespace-pre-line text-sm text-mute">{game.descricao}</p>}
 
+      {!feita && entrar}
+
       {fechado ? (
         <p className="panel mt-6 p-4 text-center text-sm text-warn">{fechado}</p>
       ) : feita ? (
@@ -127,7 +146,10 @@ export function Convidado() {
         <p className="panel mt-6 p-4 text-center text-sm text-warn">O limite de convidados pelo link foi atingido. Fale com quem convidou você.</p>
       ) : (
         <form onSubmit={inscrever} className="panel mt-6 space-y-4 p-4">
-          <p className="text-sm text-mute">Inscrição de convidado, sem cadastro. O pagamento é no dia do jogo, no check-in. Seu nome aparece na lista de inscritos.</p>
+          <div>
+            <h2 className="font-semibold text-ink">Não é associado? Inscreva-se como convidado</h2>
+            <p className="mt-1 text-sm text-mute">Não precisa de cadastro. O pagamento é no dia do jogo, no check-in. Seu nome aparece na lista de inscritos.</p>
+          </div>
           <label className="block text-sm text-mute">
             Nome e sobrenome
             <input required minLength={2} maxLength={80} autoComplete="name" value={nome} onChange={(e) => setNome(e.target.value)} className="input mt-1" />
@@ -145,18 +167,12 @@ export function Convidado() {
           {lotado && <p className="text-xs text-warn">As vagas acabaram: você entra na lista de espera.</p>}
           {erro && <p className="text-sm text-danger">{erro}</p>}
           <button type="submit" disabled={enviando} className="btn-primary w-full">
-            {enviando ? 'Inscrevendo...' : lotado ? 'Entrar na lista de espera' : 'Inscrever-se'}
+            {enviando ? 'Inscrevendo...' : lotado ? 'Entrar na lista de espera' : 'Inscrever-se como convidado'}
           </button>
         </form>
       )}
 
-      <p className="mt-6 text-center text-xs text-mute">
-        É associado?{' '}
-        <Link to={`/jogos?jogo=${encodeURIComponent(game.id)}`} className="text-accent-hi underline">
-          Inscreva-se pela sua conta
-        </Link>
-        .
-      </p>
+      {feita && entrar}
     </div>
   )
 }

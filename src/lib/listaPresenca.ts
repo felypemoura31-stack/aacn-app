@@ -2,14 +2,9 @@ import { formatarCreditos, reais } from './credits'
 import { paraMillis } from './status'
 import type { Game, Participation } from '../types'
 
-/** Endereço que abre direto o jogo na tela de inscrição (se a pessoa não estiver logada, entra e cai nele). */
+/** Endereço único do jogo: quem está logado se inscreve como associado; quem não está pode entrar ou se inscrever como convidado. */
 export function linkDoJogo(game: Pick<Game, 'id'>, origem: string = window.location.origin) {
   return `${origem}/jogos?jogo=${encodeURIComponent(game.id)}`
-}
-
-/** Endereço em que quem não é associado se inscreve no jogo, sem criar conta. */
-export function linkDoConvidado(game: Pick<Game, 'id'>, origem: string = window.location.origin) {
-  return `${origem}/convidado/${encodeURIComponent(game.id)}`
 }
 
 /**
@@ -52,7 +47,7 @@ export function montarListaWhatsapp(
     espera.forEach((p, i) => linhas.push(`${i + 1}-${nome(p)}`))
   }
   linhas.push('', 'Se inscreva pelo link:', linkDoJogo(game))
-  if (game.status === 'aberto') linhas.push('', 'Convidado (não é associado)? Inscreva-se sem cadastro:', linkDoConvidado(game))
+  if (game.status === 'aberto') linhas.push('Não é associado? Use o mesmo link para se inscrever como convidado, sem cadastro.')
   return linhas.join('\n')
 }
 

@@ -8,7 +8,7 @@ import { useWallet } from '../lib/useWallet'
 import { ExtratoCreditos } from '../components/ExtratoCreditos'
 import { AdicionarAoCalendario } from '../components/AdicionarAoCalendario'
 import { BotaoListaWhatsapp } from '../components/BotaoListaWhatsapp'
-import { linkDoConvidado, linkEnviarWhatsapp } from '../lib/listaPresenca'
+import { linkDoJogo, linkEnviarWhatsapp } from '../lib/listaPresenca'
 import { ListaDeInscritos } from '../components/ListaDeInscritos'
 import { TimesSorteadosDoJogo, type SorteioPublicado } from '../components/TimesSorteadosDoJogo'
 import type { Game, Participation } from '../types'
@@ -164,7 +164,7 @@ export function Games() {
                   {!cancelado && <ListaDeInscritos jogo={g} meuUid={player.uid} />}
                   {g.status === 'aberto' && g.data >= hojeIso && (
                     <a
-                      href={linkEnviarWhatsapp(`Bora jogar? ${g.nome}, dia ${g.data.split('-').reverse().join('/')}. Inscreva-se como convidado, sem cadastro: ${linkDoConvidado(g)}`)}
+                      href={linkEnviarWhatsapp(`Bora jogar? ${g.nome}, dia ${g.data.split('-').reverse().join('/')}. Inscreva-se como convidado, sem cadastro: ${linkDoJogo(g)}`)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="mt-2 block text-xs font-semibold text-accent-hi underline"

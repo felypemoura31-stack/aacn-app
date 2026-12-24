@@ -37,9 +37,11 @@ describe('lista para o WhatsApp', () => {
     expect(texto).toContain('12/10/2026')
     expect(texto).toContain('https://aacn.web.app/jogos?jogo=g%201')
   })
-  it('com inscrições abertas, leva também o link de quem não é associado', () => {
-    expect(montarListaWhatsapp({ ...jogo, status: 'aberto' }, [])).toContain('https://aacn.web.app/convidado/g%201')
-    expect(montarListaWhatsapp({ ...jogo, status: 'encerrado' }, [])).not.toContain('/convidado/')
+  it('com inscrições abertas, avisa que o convidado usa o mesmo link (um link só no texto)', () => {
+    const aberto = montarListaWhatsapp({ ...jogo, status: 'aberto' }, [])
+    expect(aberto).toContain('como convidado')
+    expect(aberto.match(/https:/g)).toHaveLength(1)
+    expect(montarListaWhatsapp({ ...jogo, status: 'encerrado' }, [])).not.toContain('como convidado')
   })
   it('o link do jogo leva direto ao jogo', () => {
     expect(linkDoJogo(jogo, 'https://aacn.web.app')).toBe('https://aacn.web.app/jogos?jogo=g%201')

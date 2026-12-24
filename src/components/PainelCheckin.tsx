@@ -16,7 +16,7 @@ import {
   reais,
   removerConvidado,
 } from '../lib/credits'
-import { linkDoConvidado, linkEnviarWhatsapp, ordemDeInscricao } from '../lib/listaPresenca'
+import { linkDoJogo, linkEnviarWhatsapp, ordemDeInscricao } from '../lib/listaPresenca'
 import { lerCartaoPublico } from '../lib/publicCard'
 import { construirRanking } from '../lib/ranking'
 import { STATUS_COLORS, STATUS_LABELS, formatarData, statusEfetivo } from '../lib/status'
@@ -375,7 +375,7 @@ export function PainelCheckin({ compacto = false }: { compacto?: boolean }) {
           )}
           {game.status === 'aberto' && (
             <a
-              href={linkEnviarWhatsapp(`Inscreva-se como convidado no ${game.nome}, sem cadastro: ${linkDoConvidado(game)}`)}
+              href={linkEnviarWhatsapp(`Inscreva-se como convidado no ${game.nome}, sem cadastro: ${linkDoJogo(game)}`)}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-2 block text-center text-xs font-semibold text-accent-hi underline"

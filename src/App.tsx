@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { AuthProvider, useAuth } from './contexts/AuthContext'
 import { Navbar } from './components/Navbar'
 import { ProtectedRoute, AdminRoute, FinanceiroRoute, JogosRoute, CadastroCompletoRoute } from './components/ProtectedRoute'
@@ -49,13 +49,30 @@ const AdminPesos = lazy(() => import('./pages/admin/AdminPesos').then((m) => ({ 
 const AdminConquistas = lazy(() => import('./pages/admin/AdminConquistas').then((m) => ({ default: m.AdminConquistas })))
 
 /** Páginas que continuam abertas mesmo quando o cadastro de quem está logado foi excluído. */
-const PUBLICAS = ['/validar', '/verificar/', '/termos', '/convidado/']
+const PUBLICAS = ['/validar', '/verificar/', '/termos']
 
 function GuardaCadastro({ children }: { children: React.ReactNode }) {
   const { cadastroExcluido } = useAuth()
   const { pathname } = useLocation()
   if (cadastroExcluido && !PUBLICAS.some((p) => pathname.startsWith(p))) return <CadastroExcluido />
   return <>{children}</>
+}
+
+/** O link do jogo é um só: com login abre a aba Jogos; sem login, a inscrição de convidado (com o botão de entrar). */
+function PaginaJogos() {
+  const { currentUser, loading } = useAuth()
+  const jogo = useSearchParams()[0].get('jogo')
+  if (!loading && !currentUser && jogo && !jogo.includes('/')) return <Convidado key={jogo} gameId={jogo} />
+  return (
+    <CadastroCompletoRoute>
+      <Games />
+    </CadastroCompletoRoute>
+  )
+}
+
+/** Endereço antigo do convidado: leva ao link único do jogo. */
+function LinkAntigoDoConvidado() {
+  return <Navigate to={`/jogos?jogo=${encodeURIComponent(useParams().gameId ?? '')}`} replace />
 }
 
 function App() {
@@ -85,7 +102,7 @@ function App() {
         <Route path="/termos" element={<Terms />} />
         <Route path="/verificar/:uid" element={<Verify />} />
         <Route path="/validar" element={<Validar />} />
-        <Route path="/convidado/:gameId" element={<Convidado />} />
+        <Route path="/convidado/:gameId" element={<LinkAntigoDoConvidado />} />
 
         <Route
           path="/"
@@ -103,14 +120,7 @@ function App() {
             </ProtectedRoute>
           }
         />
-        <Route
-          path="/jogos"
-          element={
-            <CadastroCompletoRoute>
-              <Games />
-            </CadastroCompletoRoute>
-          }
-        />
+        <Route path="/jogos" element={<PaginaJogos />} />
         <Route
           path="/times"
           element={

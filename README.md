@@ -297,7 +297,7 @@ celular (abra a carteirinha, ative o modo avião e abra de novo).
   para inscritos, não para quem está na espera.
 - **Lista para WhatsApp** (Gestão → Gerenciar jogos → Inscritos, para admin, tesoureiro e organizador): gera o texto
   com nome, local, data, "chegada às", valor em dinheiro, valor em créditos e a "Lista de operadores" numerada na
-  ordem das inscrições (nome primeiro e time depois: "Nome - Time", para quem tem time aprovado) (a lista de espera vem separada, se houver). No fim vai "Se inscreva pelo link:" com o endereço do jogo (`/jogos?jogo=<id>`): quem abre já cai na tela de Jogos, rolada até aquele jogo e destacada. Quem não está logado entra (ou se cadastra) e volta para o jogo; se as inscrições já fecharam, aparece um aviso. O texto pode ser editado; "Copiar texto" ou
+  ordem das inscrições (nome primeiro e time depois: "Nome - Time", para quem tem time aprovado) (a lista de espera vem separada, se houver). No fim vai "Se inscreva pelo link:" com o endereço do jogo (`/jogos?jogo=<id>`): quem abre já cai na tela de Jogos, rolada até aquele jogo e destacada. Quem não está logado vê a página do jogo e escolhe: **entrar na conta** (e volta para o jogo) ou **se inscrever como convidado**, sem cadastro; se as inscrições já fecharam, aparece um aviso. O texto pode ser editado; "Copiar texto" ou
   "Enviar no WhatsApp" (abre o WhatsApp para escolher o grupo; o WhatsApp não permite escolher o grupo por link).
 - **Exportar inscritos (CSV)** por jogo: jogador, situação, forma de pagamento, créditos, quando e por quem
   fez o check-in (abre no Excel/Sheets).
@@ -570,7 +570,8 @@ Disponível em **Gestão → Check-in por QR** para admin, tesoureiro e organiza
      são legíveis por todos os associados e o número vazaria.
    - **Limite:** o convidado lançado pela organização não passa pelo termo de responsabilidade; confirme com o jogador no campo, como já é
      feito com quem joga por convite. O convidado que se inscreve pelo link marca o aceite do termo na própria página.
-6. **Convidado se inscreve sozinho, sem cadastro:** cada jogo aberto tem o link `/convidado/<jogo>`. Ele sai na **lista do WhatsApp**, no
+6. **Convidado se inscreve sozinho, sem cadastro:** usa o **mesmo link do jogo** (`/jogos?jogo=<id>`). Aberto **com login**, ele leva à inscrição
+   de associado; **sem login**, mostra "Entrar na minha conta" e, abaixo, a inscrição de convidado. O link sai na **lista do WhatsApp**, no
    botão **"Enviar o link para o convidado se inscrever"** (check-in) e em **"Convidar alguém que não é associado"** (aba Jogos). A pessoa
    informa o nome e aceita o termo de responsabilidade. **Não paga na inscrição:** a página avisa que o pagamento é no dia, no check-in, para
    não haver reembolso se o jogo for cancelado.
